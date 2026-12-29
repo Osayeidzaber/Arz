@@ -61,8 +61,6 @@
 /* scroll scenes. --sv is 1% of the screen; on a tall canvas frame it falls back to a fixed size */
 .arz{--sv:1vh;--sv:1svh}
 .stick{position:relative;height:calc(var(--sv)*100);overflow:hidden}
-.live .stick{position:sticky;top:0}
-.live .zoom{height:calc(var(--sv)*150)}
 .hero{position:relative;height:calc(var(--sv)*100 - 38px);min-height:300px;overflow:hidden;background:var(--walnut);color:var(--muslin)}
 .live .hero{position:sticky;top:0}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.6s var(--glide)}.slide.on{opacity:1}
@@ -90,7 +88,7 @@
 .duo .nm{position:absolute;left:0;right:0;bottom:clamp(22px,2.6vw,44px);text-align:center;font-size:clamp(32px,3.5vw,58px);font-weight:300;line-height:1.1;letter-spacing:-.02em}
 @media (hover:hover){.duo .nm::after{content:"";display:block;width:120px;height:1px;margin:10px auto 0;background:currentColor;transform:scaleX(0);transition:transform .9s var(--ease)}.duo a:hover .nm::after{transform:none}}
 .zoom{background:#d9c9bd}
-.sq{position:absolute;left:50%;top:50%;width:max(100vw,calc(var(--sv)*100));aspect-ratio:1;margin:calc(max(100vw,var(--sv)*100)/-2) 0 0 calc(max(100vw,var(--sv)*100)/-2);transform-origin:49% 47.2%;will-change:transform}
+.sq{position:absolute;left:50%;top:50%;width:max(100vw,calc(var(--sv)*100));aspect-ratio:1;margin:calc(max(100vw,var(--sv)*100)/-2) 0 0 calc(max(100vw,var(--sv)*100)/-2);}
 .zoom .say{position:absolute;right:var(--pad);width:300px;bottom:calc(var(--sv)*7);display:flex;flex-direction:column;align-items:flex-start;gap:14px;opacity:var(--e,1);transform:translateY(calc((1 - var(--e,1))*40px))}
 .arz .zoom h3{font-weight:300;letter-spacing:-.022em;font-size:clamp(84px,11vw,190px);line-height:.9}.zoom p{font-size:20px;max-width:15em}.zoom .btn{margin-top:12px;gap:14px}
 .live .list .ph{clip-path:inset(calc((1 - var(--e,1))*34%) 0 0 0)}.live .list .card>*{transform:translateY(calc((1 - var(--e,1))*80px))}
@@ -316,9 +314,9 @@ main:has(>.band:last-child)+.foot,.band+.foot,.also+.foot{margin-top:0}
 .szs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--n,4),1fr);padding-right:72px;background:var(--walnut);color:var(--muslin);transform:translateY(101%);visibility:hidden;transition:transform .7s var(--ease),visibility .7s}
 .pick .szs{transform:none;visibility:visible;pointer-events:auto}.szs button{height:72px;font-size:18px;transition:background-color .4s ease,color .4s ease}.szs button:hover,.szs button:focus-visible{background:var(--muslin);color:var(--walnut)}
 /* the details */
-.arz .sq img{position:absolute;inset:0;opacity:0;transform:scale(var(--z,1));transition:opacity .9s ease;will-change:transform}.arz .sq img.on{opacity:1}
+.arz .sq img{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}.arz .sq img.on{opacity:1}
 .picks2{display:flex;gap:8px;margin-top:6px}.picks2 button{width:62px;height:62px;overflow:hidden;opacity:.72;transition:opacity .5s ease,box-shadow .5s ease}.picks2 button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--muslin),0 0 0 3.5px var(--walnut)}.arz .picks2 img{transform:scale(2.6)}
-.hint{position:absolute;z-index:1;left:50%;top:clamp(20px,3vw,36px);translate:-50% 0;padding:9px 18px;background:var(--muslin);font-size:15px;white-space:nowrap;opacity:var(--k,0);transition:opacity .5s ease}.stick.used .hint{opacity:0}
+.hint{position:absolute;z-index:1;left:50%;top:clamp(20px,3vw,36px);translate:-50% 0;padding:9px 18px;background:var(--muslin);font-size:15px;white-space:nowrap;transition:opacity .5s ease}.stick.used .hint{opacity:0}
 .hint .c{display:none}@media (hover:none){.hint .f{display:none}.hint .c{display:inline}.zoom .stick{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}}
 .arz .glass{position:absolute;left:0;top:0;width:232px;height:232px;border-radius:50%;border:3px solid var(--muslin);box-shadow:0 14px 44px rgba(30,20,5,.34);background-repeat:no-repeat;opacity:0;transition:opacity .35s ease;will-change:transform}.arz .glass.on{opacity:1}
 .head{color:var(--walnut);transition:transform .7s var(--ease),background-color .5s ease,color .8s ease}.dusk:not(.past) .head{color:var(--muslin)}

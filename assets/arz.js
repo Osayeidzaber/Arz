@@ -1,7 +1,7 @@
 /**
  * ARZ storefront motion and bag.
  *
- * The page has one loop (scenes) driven by scroll: hero cloth, headings, cards, details.
+ * The page has one loop (scenes) driven by scroll: hero cloth, headings, cards.
  * Prices, discounts and checkout stay with theme.js: getAutoDiscount() and themeCheckout().
  * Everything still works with reduced motion on, just without the movement.
  */
@@ -67,15 +67,14 @@ const up=()=>{if(drag&&drag.go)go(drag.n+(Math.abs(drag.d)>60?(drag.d<0?1:-1):0)
 on(hero,'click',e=>{const p=e.target.closest('.pin>button');if(!p)return;const w=p.parentNode,o=w.classList.contains('open');$('.pin.open',hero).forEach(x=>{x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')});w.classList.toggle('open',!o);p.setAttribute('aria-expanded',String(!o))})}
 
 /* headings, cards, photos and the header follow the scroll */
-{const hero=$('.hero')[0],coll=$('.coll')[0],zoom=$('.zoom')[0],sq=$('.sq')[0],say=$('.zoom .say')[0],foot=$('.foot')[0],LINK='.ttl,.list .card,.foot .mark,.band,.banner',ONCE='.seq .card,.faq .fold';
-let z=null,was=scrollY;
-scenes.push(dt=>{if(!live())return false;const vh=innerHeight,top=scrollY;
+{const hero=$('.hero')[0],coll=$('.coll')[0],LINK='.ttl,.list .card,.foot .mark,.band,.banner',ONCE='.seq .card,.faq .fold';
+let was=scrollY;
+scenes.push(()=>{if(!live())return false;const vh=innerHeight,top=scrollY;
 if(Math.abs(top-was)>6){root.classList.toggle('down',top>was&&top>160);was=top}root.classList.toggle('past',top>140);
-let more=false;if(zoom){const r=zoom.getBoundingClientRect(),Z=C((vh*.35-r.top)/(r.height-vh*.65));if(z===null)z=Z;z=ease(z,Z,dt);more=z!==Z;const q=E(C(z/.72));sq.style.setProperty('--z',(3.1-2.1*q).toFixed(3));sq.parentNode.style.setProperty('--k',z>.72?1:0);say.style.setProperty('--e',E(C((z-.6)/.25)).toFixed(3))}
 if(hero&&coll)hero.style.setProperty('--h',C(1-coll.getBoundingClientRect().top/vh).toFixed(3));
 for(const e of $(LINK)){const t=e.getBoundingClientRect();if(t.top>vh*1.6||t.bottom<-vh)continue;const d=t.left/innerWidth*.22;e.style.setProperty('--e',E(C((vh-t.top)/(vh*.62)-(e.matches('.ttl')?0:d))).toFixed(3));e.style.setProperty('--y',C((vh-t.top)/(vh+t.height)).toFixed(3))}
 for(const e of $(ONCE))if(!e.dataset.in){const t=e.getBoundingClientRect();if(t.height&&t.top<vh*.94)e.dataset.in=1}
-return more})}
+return false})}
 
 /* a tailor's glass over the cloth */
 const glass=(box,pic,k)=>{const g=el('div','glass');layer.append(g);let held=false;const move=e=>{const i=pic();if(!i||e.target.closest('a,button,.say')){g.classList.remove('on');return}const r=i.getBoundingClientRect(),b=box.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom){g.classList.remove('on');return}
@@ -84,7 +83,7 @@ g.style.backgroundImage='url("'+(i.currentSrc||i.src)+'")';g.style.backgroundSiz
 on(box,'pointermove',e=>{if(e.pointerType==='mouse'?!e.buttons:held)move(e)});on(box,'pointerleave',()=>g.classList.remove('on'));
 let t=0;on(box,'pointerdown',e=>{if(e.pointerType==='mouse')return;t=setTimeout(()=>{held=true;move(e)},220)});on(box,'touchmove',e=>{if(held)e.preventDefault();else clearTimeout(t)},{passive:false});
 const end=()=>{clearTimeout(t);held=false;g.classList.remove('on')};on(box,'pointerup',end);on(box,'pointercancel',end);on(window,'scroll',()=>{if(!held)g.classList.remove('on')},{passive:true});on(box,'contextmenu',e=>{if(held)e.preventDefault()})};
-/* details: scrolling only pulls back from the embroidery; the cloth changes when you choose one */
+/* details: a still photo; the cloth changes when you choose one */
 const zoomBox=$('.zoom .stick')[0];
 if(zoomBox){const im=$('.sq img',zoomBox),tabs=$('.picks2 button',zoomBox),h=$('h3',zoomBox)[0],p=$('.say p',zoomBox)[0];let cur=0,cloth=null,asked=false,run=null;
 const mark=i=>{cur=i;const b=tabs[i];im.forEach((e,j)=>e.classList.toggle('on',i===j));tabs.forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)));h.textContent=b.dataset.n;p.textContent=b.dataset.d;$('.say .btn',zoomBox)[0].href=b.dataset.u;h.animate&&!calm&&[h,p].forEach(e=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.22,1,.36,1)'}))};

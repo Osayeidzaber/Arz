@@ -1,5 +1,5 @@
-{%- comment -%} Pinned hero: scrolling pulls one photo over the next like cloth (assets/arz.js). {%- endcomment -%}
-<div class="track" style="--stops:{{ section.blocks.size | at_least: 1 }}">
+{%- comment -%} Hero photos turn over like cloth, by themselves, by drag or by the dots (assets/arz.js). {%- endcomment -%}
+<div class="track">
   <section class="hero" aria-label="{{ section.blocks.first.settings.title | escape }}">
     {%- for block in section.blocks -%}
       {%- liquid

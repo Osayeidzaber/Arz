@@ -1,44 +1,36 @@
-{%- comment -%} A still close-up; choosing a cloth sweeps to it. {%- endcomment -%}
+{%- comment -%} One close-up beside the names; choosing a name turns the cloth to it. {%- endcomment -%}
 {%- assign first = section.blocks.first -%}
 {%- if first != blank -%}
 <section class="up"><h2 class="ttl">{{ section.settings.title | escape }}</h2></section>
-<section class="zoom">
-  <div class="stick">
-    <div class="sq">
-      {%- for block in section.blocks -%}
-        {%- liquid
-          assign item = block.settings.product
-          assign at = block.settings.photo_number | minus: 1
-          assign photo = block.settings.photo | default: item.images[at] | default: item.featured_image
-          assign cls = ''
-          if forloop.first
-            assign cls = 'on'
-          endif
-          assign name = block.settings.name | default: item.title | split: ' | ' | first
-        -%}
-        {%- capture origin -%}transform-origin:{{ block.settings.focus }}{%- endcapture -%}
-        {%- if photo -%}{{ photo | image_url: width: 2048 | image_tag: class: cls, loading: 'lazy', widths: '900, 1400, 2048', sizes: '100vw', style: origin, alt: name }}{%- endif -%}
-      {%- endfor -%}
-    </div>
-    <p class="hint"><span class="f">Move over the cloth to look closer</span><span class="c">Hold the cloth to look closer</span></p>
-    <div class="say">
-      <h3>{{ first.settings.name | escape }}</h3>
-      <p>{{ first.settings.text | escape }}</p>
-      <div class="picks2" role="group" aria-label="Choose a cloth">
-        {%- for block in section.blocks -%}
-          {%- liquid
-            assign item = block.settings.product
-            assign at = block.settings.photo_number | minus: 1
-            assign photo = block.settings.photo | default: item.images[at] | default: item.featured_image
-          -%}
-          {%- capture origin -%}object-position:{{ block.settings.focus }};transform-origin:{{ block.settings.focus }}{%- endcapture -%}
-          <button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ block.settings.name | escape }}" data-n="{{ block.settings.name | escape }}" data-d="{{ block.settings.text | escape }}" data-u="{{ item.url | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
-            {%- if photo -%}{{ photo | image_url: width: 400 | image_tag: loading: 'lazy', style: origin, alt: '' }}{%- endif -%}
-          </button>
-        {%- endfor -%}
+<section class="look">
+  <div class="lookph">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign item = block.settings.product
+        assign at = block.settings.photo_number | minus: 1
+        assign photo = block.settings.photo | default: item.images[at] | default: item.featured_image
+        assign focus = block.settings.focus | remove: '%' | split: ' '
+        assign left = focus[0] | times: -0.5
+        assign top = focus[1] | default: 50 | times: -0.5
+        assign cls = ''
+        if forloop.first
+          assign cls = 'on'
+        endif
+      -%}
+      {%- capture place -%}object-position:{{ block.settings.focus }};left:{{ left }}%;top:{{ top }}%{%- endcapture -%}
+      {%- if photo -%}{{ photo | image_url: width: 2048 | image_tag: class: cls, loading: 'lazy', widths: '900, 1400, 2048', sizes: '(max-width: 760px) 150vw, 85vw', style: place, alt: block.settings.name }}{%- endif -%}
+    {%- endfor -%}
+  </div>
+  <div class="lookls">
+    {%- for block in section.blocks -%}
+      <div class="opt{% if forloop.first %} on{% endif %}" {{ block.shopify_attributes }}>
+        <h3><button type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">{{ block.settings.name | escape }}</button></h3>
+        <div class="more2"><div>
+          <p>{{ block.settings.text | escape }}</p>
+          <a class="link" href="{{ block.settings.product.url | default: routes.all_products_collection_url }}">See {{ block.settings.name | escape }}</a>
+        </div></div>
       </div>
-      <a class="btn" href="{{ first.settings.product.url | default: routes.all_products_collection_url }}">Continue{% render 'arz-icon', name: 'arrow' %}</a>
-    </div>
+    {%- endfor -%}
   </div>
 </section>
 {%- endif -%}

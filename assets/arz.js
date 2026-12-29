@@ -23,13 +23,13 @@ const ease=(v,to,dt)=>{const n=v+(to-v)*(1-Math.exp(-dt*(self.Lenis?15:9)));retu
 const foc=i=>getComputedStyle(i).objectPosition.split(' ').map(v=>parseFloat(v)/100);
 
 /* the cloth: folds one photograph over into the next. p 0..1 is how far it has been pulled */
-const weave=async(host,pics,plain)=>{let cv;try{
+const weave=async(host,pics,plain,zoom=1)=>{let cv;try{
 const load=async i=>{const f=await (await fetch(i.currentSrc||i.src)).blob(),m=await createImageBitmap(f),k=1600/Math.max(m.width,m.height);return k<1?createImageBitmap(m,{resizeWidth:Math.round(m.width*k),resizeHeight:Math.round(m.height*k),resizeQuality:'high'}):m};
 const maps=await Promise.all(pics.map(load));cv=el('canvas','cloth');cv.setAttribute('aria-hidden','true');const gl=cv.getContext('webgl',{antialias:false,alpha:false});if(!gl)throw 0;
 const sh=(k,c)=>{const x=gl.createShader(k);gl.shaderSource(x,c);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}'));
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D uA,uB;uniform vec4 fA,fB,p;
-vec3 pic(sampler2D m,vec4 f,vec2 u){float s=max(p.z/f.x,p.w/f.y);vec2 z=f.xy*s;return texture2D(m,(u*p.zw-(p.zw-z)*f.zw)/z).rgb;}
+vec3 pic(sampler2D m,vec4 f,vec2 u){float s=max(p.z/f.x,p.w/f.y)*${zoom.toFixed(2)};vec2 z=f.xy*s;return texture2D(m,(u*p.zw-(p.zw-z)*f.zw)/z).rgb;}
 void main(){float x=1.-v.x;float bow=.055*sin(v.y*3.1416)+.012*sin(v.y*11.+p.x*9.);float f=mix(-.32,1.32,p.x)+bow;float e=(x-f)/.12;
 float w=exp(-e*e)*smoothstep(0.,.06,p.x)*smoothstep(1.,.94,p.x);float r=cos(e*6.2)*w;vec2 u=v+vec2(r*.017,0.);float k=p.x>0.?smoothstep(.035,-.035,x-f):0.;
 gl_FragColor=vec4(mix(pic(uA,fA,u),pic(uB,fB,u),k)*(1.+r*.46)-w*.07,1.);}`));
@@ -42,28 +42,28 @@ let F=[],lost=false,lastA=0,lastB=0,lastP=0;const bind=(u,n,k)=>{const x=tex[n],
 const draw=(A,B,P)=>{if(lost)return;lastA=A;lastB=B;lastP=P;bind(0,A,'A');bind(1,B,'B');gl.uniform4f(U.p,P,1,cv.width,cv.height);gl.drawArrays(gl.TRIANGLES,0,3)};
 const size=()=>{const q=Math.min(1.5,devicePixelRatio||1);cv.width=host.clientWidth*q;cv.height=host.clientHeight*q;F=pics.map(foc);gl.viewport(0,0,cv.width,cv.height);draw(lastA,lastB,lastP)};
 on(cv,'webglcontextlost',()=>{lost=true;host.classList.remove('gl')});host.prepend(cv);size();const ro=new ResizeObserver(size);ro.observe(host);off.push(()=>ro.disconnect());host.classList.add('gl');return{draw}}catch(e){cv&&cv.remove();return null}};
-/* n stops along a pinned track: which photograph, and how far the cloth is across */
-const step=(v,n)=>{const i=Math.min(n-2,Math.floor(v)),q=C((v-i-.08)/.8);return[i,E(q)]};
-
-/* hero: scrolling pulls the cloth */
+/* hero: the cloth turns by itself, or by drag and dots; it never holds the page */
 const hero=$('.hero')[0];
 if(hero){
-const track=hero.parentNode,slides=$('.slide',hero),dots=$('.dots button',hero),N=slides.length,shown=s=>$('img',s).find(i=>i.offsetWidth)||$('img',s)[0];
-let cur=0,v=null,cloth=null,intro=1;root.classList.toggle('dusk',slides[0].classList.contains('night'));
+const slides=$('.slide',hero),dots=$('.dots button',hero),N=slides.length,shown=s=>$('img',s).find(i=>i.offsetWidth)||$('img',s)[0];
+let cur=0,cloth=null,intro=1,run=null,timer=0,auto=!calm&&N>1;root.classList.toggle('dusk',slides[0].classList.contains('night'));
 const place=()=>slides.forEach(s=>{const i=shown(s),tall=i.classList.contains('tall-only'),w=hero.clientWidth,h=hero.clientHeight,iw=i.naturalWidth,ih=i.naturalHeight;if(!iw)return;const k=Math.max(w/iw,h/ih),f=foc(i);for(const p of $('.pin',s)){const [x,y]=(tall?p.dataset.t:p.dataset.w||'').split(',').map(Number);if(!x){p.hidden=true;continue}const X=(w-iw*k)*f[0]+x*iw*k,Y=(h-ih*k)*f[1]+y*ih*k;p.hidden=X<24||X>w-24||Y<90||Y>h*.8;p.style.left=X+'px';p.style.top=Y+'px';p.classList.toggle('flip',X>w*.6)}});
 const mark=n=>{if(n===cur)return;cur=n;root.classList.toggle('dusk',slides[n].classList.contains('night'));slides.forEach((e,i)=>e.classList.toggle('on',i===n));dots.forEach((e,i)=>e.classList.toggle('on',i===n));$('.pin.open',hero).forEach(p=>p.classList.remove('open'))};
-const span=()=>track.offsetHeight-innerHeight*2,top=()=>track.getBoundingClientRect().top+scrollY;
-const go=n=>{n=C(n,0,N-1);if(!live())return mark(n);scrollTo({top:top()+span()*n/(N-1),behavior:calm?'auto':'smooth'})};
-scenes.push(dt=>{if(!live())return false;const to=C(-track.getBoundingClientRect().top/Math.max(1,span()))*(N-1);if(v===null)v=to;v=ease(v,to,dt);
-if(intro<1){intro=Math.min(1,intro+dt/1.7);const q=E(intro);if(cloth)cloth.draw(N,0,q);hero.classList.toggle('pre',q<.45);if(intro<1)return true}
-if(N<2)return false;const [i,q]=step(v,N);mark(q>.5?i+1:i);hero.classList.toggle('sweep',q>.02&&q<.98);hero.style.setProperty('--v',(v/(N-1)).toFixed(3));if(cloth)cloth.draw(i,i+1,q);return v!==to});
+/* run: q 0..1 is how far the cloth has come from a to b; back plays the same fold in reverse */
+const show=()=>{const q=E(run.q);cloth.draw(run.back?run.b:run.a,run.back?run.a:run.b,run.back?1-q:q);mark(q>.5?run.b:run.a)};
+const rest=()=>{clearTimeout(timer);if(auto)timer=setTimeout(()=>{if(run||document.hidden||drag||hero.matches(':focus-within')||$('.pin.open',hero).length||hero.getBoundingClientRect().bottom<innerHeight*.4||window.themeIsScrollLocked?.())return rest();go((cur+1)%N)},5500)};
+const go=(n,back)=>{if(run||n===cur||intro<1)return;if(!cloth){mark(n);return rest()}run={a:cur,b:n,q:0,to:1,back};hero.classList.add('sweep');kick()};
+let drag=null;
+scenes.push(dt=>{if(intro<1){intro=Math.min(1,intro+dt/1.7);const q=E(intro);if(cloth)cloth.draw(N,0,q);hero.classList.toggle('pre',q<.45);if(intro<1)return true;rest()}
+if(!run||(drag&&drag.go))return false;run.q=C(run.q+(run.to?1:-1)*dt/1.7);show();if(run.q!==run.to)return true;run=null;hero.classList.remove('sweep');rest();return false});
 if(!calm){hero.classList.add('pre');const free=setTimeout(()=>hero.classList.remove('pre'),1600);
-weave(hero,slides.map(shown),'#e2d6c4').then(c=>{cloth=c;clearTimeout(free);if(c&&scrollY<40&&hero.classList.contains('pre')){intro=0;c.draw(N,0,0);if(!live()){const t0=performance.now(),f=n=>{const q=C((n-t0)/1700);c.draw(N,0,E(q));if(E(q)>.45)hero.classList.remove('pre');if(q<1&&!live())requestAnimationFrame(f);else intro=Math.max(intro,q)};requestAnimationFrame(f)}}else hero.classList.remove('pre');kick();setTimeout(()=>{if(intro<1){intro=1;hero.classList.remove('pre');kick();if(c&&!live())c.draw(0,1,0)}},3200)})}
+weave(hero,slides.map(shown),'#e2d6c4').then(c=>{cloth=c;clearTimeout(free);if(c&&scrollY<40&&hero.classList.contains('pre')){intro=0;c.draw(N,0,0)}else{hero.classList.remove('pre');if(c)c.draw(cur,cur,0);rest()}kick()})}
 $('img',hero).forEach(i=>i.complete||on(i,'load',place));place();on(window,'resize',place);
-dots.forEach((e,i)=>on(e,'click',()=>go(i)));
-let drag=null;on(hero,'dragstart',e=>e.preventDefault());on(hero,'pointerdown',e=>{if(!e.button&&live()&&!e.target.closest('a,button'))drag={x:e.clientX,y:scrollY,go:0,n:cur,d:0}});
-on(hero,'pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.go&&Math.abs(dx)>8){drag.go=1;hero.setPointerCapture(e.pointerId)}drag.d=dx;if(drag.go)scrollTo({top:C(drag.y-dx/hero.clientWidth*span()/(N-1)*1.2,top(),top()+span()),behavior:'instant'})});
-const up=()=>{if(drag&&drag.go)go(drag.n+(Math.abs(drag.d)>60?(drag.d<0?1:-1):0));drag=null};on(hero,'pointerup',up);on(hero,'pointercancel',up);
+dots.forEach((e,i)=>on(e,'click',()=>{auto=false;go(i,i<cur)}));
+on(hero,'dragstart',e=>e.preventDefault());on(hero,'pointerdown',e=>{if(cloth&&N>1&&!run&&intro===1&&!e.button&&!e.target.closest('a,button'))drag={x:e.clientX,go:false}});
+on(hero,'pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.go){if(Math.abs(dx)<9)return;drag.go=true;auto=false;const back=dx>0;run={a:cur,b:(cur+(back?N-1:1))%N,q:0,to:1,back};hero.classList.add('sweep');hero.setPointerCapture(e.pointerId)}
+run.q=C((run.back?dx:-dx)/(hero.clientWidth*.8),0,.99);show()});
+const up=()=>{if(!drag)return;const moved=drag.go;drag=null;if(moved){run.to=run.q>.18?1:0;kick()}};on(hero,'pointerup',up);on(hero,'pointercancel',up);
 on(hero,'click',e=>{const p=e.target.closest('.pin>button');if(!p)return;const w=p.parentNode,o=w.classList.contains('open');$('.pin.open',hero).forEach(x=>{x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')});w.classList.toggle('open',!o);p.setAttribute('aria-expanded',String(!o))})}
 
 /* headings, cards, photos and the header follow the scroll */
@@ -83,14 +83,13 @@ g.style.backgroundImage='url("'+(i.currentSrc||i.src)+'")';g.style.backgroundSiz
 on(box,'pointermove',e=>{if(e.pointerType==='mouse'?!e.buttons:held)move(e)});on(box,'pointerleave',()=>g.classList.remove('on'));
 let t=0;on(box,'pointerdown',e=>{if(e.pointerType==='mouse')return;t=setTimeout(()=>{held=true;move(e)},220)});on(box,'touchmove',e=>{if(held)e.preventDefault();else clearTimeout(t)},{passive:false});
 const end=()=>{clearTimeout(t);held=false;g.classList.remove('on')};on(box,'pointerup',end);on(box,'pointercancel',end);on(window,'scroll',()=>{if(!held)g.classList.remove('on')},{passive:true});on(box,'contextmenu',e=>{if(held)e.preventDefault()})};
-/* details: a still photo; the cloth changes when you choose one */
-const zoomBox=$('.zoom .stick')[0];
-if(zoomBox){const im=$('.sq img',zoomBox),tabs=$('.picks2 button',zoomBox),h=$('h3',zoomBox)[0],p=$('.say p',zoomBox)[0];let cur=0,cloth=null,asked=false,run=null;
-const mark=i=>{cur=i;const b=tabs[i];im.forEach((e,j)=>e.classList.toggle('on',i===j));tabs.forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)));h.textContent=b.dataset.n;p.textContent=b.dataset.d;$('.say .btn',zoomBox)[0].href=b.dataset.u;h.animate&&!calm&&[h,p].forEach(e=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.22,1,.36,1)'}))};
-scenes.push(dt=>{if(!asked&&!calm&&zoomBox.getBoundingClientRect().top<innerHeight*2){asked=true;weave(zoomBox,im).then(c=>{cloth=c})}
-if(!run)return false;run.p=Math.min(1,run.p+dt/1.3);cloth.draw(run.from,run.to,E(run.p));if(run.p<1)return true;zoomBox.classList.toggle('woven',run.to>0);run=null;return false});
-tabs.forEach((b,i)=>on(b,'click',()=>{if(i===cur||run)return;if(cloth){run={from:cur,to:i,p:0};cloth.draw(cur,i,0);zoomBox.classList.add('woven')}mark(i);kick()}));
-glass(zoomBox,()=>im[cur],2.4)}
+/* details: choose a name and the cloth turns to it */
+const look=$('.look')[0];
+if(look){const box=$('.lookph',look)[0],im=$('img',box),opts=$('.opt',look),tabs=opts.map(o=>$('button',o)[0]);let cur=0,cloth=null,asked=false,run=null;
+const mark=i=>{cur=i;im.forEach((e,j)=>e.classList.toggle('on',i===j));opts.forEach((o,j)=>{o.classList.toggle('on',i===j);tabs[j].setAttribute('aria-expanded',String(i===j))})};
+scenes.push(dt=>{if(!asked&&!calm&&im.length===opts.length&&look.getBoundingClientRect().top<innerHeight*2){asked=true;weave(box,im,null,1.5).then(c=>{cloth=c})}
+if(!run)return false;run.q=Math.min(1,run.q+dt/1.3);cloth.draw(run.a,run.b,E(run.q));if(run.q<1)return true;run=null;return false});
+tabs.forEach((b,i)=>on(b,'click',()=>{if(i===cur||run)return;if(cloth){run={a:cur,b:i,q:0};cloth.draw(cur,i,0);box.classList.add('woven')}mark(i);kick()}))}
 const reel=$('.reel')[0];if(reel&&fine)glass(reel.parentNode,()=>$('img',reel.children[Math.round(reel.scrollLeft/reel.clientWidth)])[0],1.9);
 
 /* footer: a window onto the studio passes across the letters */

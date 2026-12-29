@@ -1,0 +1,11 @@
+{%- comment -%} Closing photo with a link. settings: a section's settings with band_* ids. {%- endcomment -%}
+{%- assign wide = settings.band_photo | default: settings.band_piece.featured_image -%}
+{%- assign tall = settings.band_photo_tall | default: wide -%}
+{%- if wide and settings.band_label != blank -%}
+<a class="band" href="{{ settings.band_link | default: routes.all_products_collection_url }}">
+  {%- capture place -%}object-position:{{ settings.band_focus | default: '50% 30%' }}{%- endcapture -%}
+  {{ wide | image_url: width: 2600 | image_tag: class: 'wide-only', loading: 'lazy', widths: '900, 1400, 2000, 2600', sizes: '100vw', style: place, alt: '' }}
+  {{ tall | image_url: width: 1500 | image_tag: class: 'tall-only', loading: 'lazy', widths: '500, 800, 1100, 1500', sizes: '100vw', style: 'object-position:50% 30%', alt: '' }}
+  <span class="in"><span class="nm">{{ settings.band_label | escape }}</span><span class="btn pale">Continue{% render 'arz-icon', name: 'arrow' %}</span></span>
+</a>
+{%- endif -%}

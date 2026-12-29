@@ -1,0 +1,58 @@
+{%- comment -%} Two collections stay on screen while their pieces unroll with the scroll. {%- endcomment -%}
+<section class="coll pinc">
+  <div class="hold">
+    <h2 class="ttl">{{ section.settings.title | escape }}</h2>
+    <div class="duo">
+      {%- for n in (1..2) -%}
+        {%- liquid
+          assign col_key = 'collection_' | append: n
+          assign img_key = 'photo_' | append: n
+          assign name_key = 'label_' | append: n
+          assign col = section.settings[col_key]
+          assign piece_key = 'piece_' | append: n
+          assign photo = section.settings[img_key] | default: section.settings[piece_key].featured_image | default: col.image | default: col.products.first.featured_image
+          assign name = section.settings[name_key] | default: col.title
+        -%}
+        {%- if col != blank -%}
+          {%- assign shown = 0 -%}
+          {%- capture photos -%}
+            {%- for product in col.products -%}
+              {%- if product.available and product.featured_image and shown < 5 -%}
+                {%- assign shown = shown | plus: 1 -%}
+                {{ product.featured_image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '500, 800, 1100, 1400', sizes: '(max-width: 760px) 100vw, 50vw', style: 'object-position:50% 25%', alt: '' }}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- assign listed = 0 -%}
+          {%- capture lines -%}[{%- for product in col.products -%}{%- if product.available and product.featured_image and listed < 5 -%}{%- if listed > 0 -%},{%- endif -%}{%- assign listed = listed | plus: 1 -%}{%- capture pair -%}{%- render 'arz-price', product: product -%}{%- endcapture -%}{%- assign pair = pair | strip | split: '|' -%}{%- assign cents = pair[0] | plus: 0 -%}{%- capture line -%}{{ product.title | split: ' | ' | first | strip | downcase | capitalize }}, {{ cents | money_without_trailing_zeros | strip_html }}{%- endcapture -%}{{ line | json }}{%- endif -%}{%- endfor -%}]{%- endcapture -%}
+          <a href="{{ col.url }}" draggable="false" data-peek="{{ lines | escape }}">
+            <span class="ph">
+              {%- if photo -%}{{ photo | image_url: width: 1600 | image_tag: class: 'on', loading: 'lazy', widths: '500, 800, 1200, 1600', sizes: '(max-width: 760px) 100vw, 50vw', style: 'object-position:50% 25%', alt: name }}{%- endif -%}
+              {{ photos }}
+            </span>
+            <span class="nm">{{ name | escape }}<span class="piece num" aria-hidden="true"></span></span>
+            <span class="leaf" aria-hidden="true"><i class="on"></i>{%- for i in (1..5) -%}{%- if i <= shown -%}<i></i>{%- endif -%}{%- endfor -%}</span>
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ARZ collections",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Collections" },
+    { "type": "collection", "id": "collection_1", "label": "First collection" },
+    { "type": "text", "id": "label_1", "label": "First name" },
+    { "type": "product", "id": "piece_1", "label": "Use this piece's photo" },
+    { "type": "image_picker", "id": "photo_1", "label": "First photo" },
+    { "type": "collection", "id": "collection_2", "label": "Second collection" },
+    { "type": "text", "id": "label_2", "label": "Second name" },
+    { "type": "product", "id": "piece_2", "label": "Use this piece's photo" },
+    { "type": "image_picker", "id": "photo_2", "label": "Second photo" }
+  ],
+  "presets": [{ "name": "ARZ collections" }]
+}
+{% endschema %}

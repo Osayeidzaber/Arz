@@ -1,0 +1,20 @@
+<section class="find">
+  <h1>{{ section.settings.title | escape }}</h1>
+  <form action="{{ routes.search_url }}" method="get" role="search">
+    <input type="hidden" name="type" value="product">
+    <label class="sr" for="Find">Search for a piece</label>
+    <input id="Find" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Zardozi, navy, shacket" autocomplete="off">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  {%- if search.performed -%}<p class="soft" role="status">{% if search.results_count == 0 %}Nothing matches “{{ search.terms | escape }}”. Try a colour or a style, or <a class="link" href="{{ routes.all_products_collection_url }}">see all products</a>.{% else %}{{ search.results_count }} {% if search.results_count == 1 %}piece{% else %}pieces{% endif %} for “{{ search.terms | escape }}”{% endif %}</p>{%- endif -%}
+</section>
+{%- if search.performed -%}
+  {%- paginate search.results by 24 -%}
+    <div class="grid seq">{%- for result in search.results -%}{%- if result.object_type == 'product' -%}{% render 'arz-card', product: result %}{%- endif -%}{%- endfor -%}</div>
+    {%- if paginate.pages > 1 -%}<nav class="pages" aria-label="Pages">{%- if paginate.previous -%}<a class="btn line" href="{{ paginate.previous.url }}">Previous</a>{%- endif -%}<span class="num">{{ paginate.current_page }} / {{ paginate.pages }}</span>{%- if paginate.next -%}<a class="btn line" href="{{ paginate.next.url }}">Next</a>{%- endif -%}</nav>{%- endif -%}
+  {%- endpaginate -%}
+{%- endif -%}
+
+{% schema %}
+{ "name": "ARZ search", "settings": [{ "type": "text", "id": "title", "label": "Heading", "default": "Search" }] }
+{% endschema %}

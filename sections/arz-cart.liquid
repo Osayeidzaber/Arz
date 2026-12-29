@@ -1,0 +1,19 @@
+{%- comment -%} Full bag page. assets/arz.js paints .goods and .sum here and in the drawer from the same cart. {%- endcomment -%}
+<section class="bagpage" data-bagpage>
+  <h1>{{ section.settings.title | escape }}</h1>
+  <p class="oops" role="alert" hidden></p>
+  <div class="goods">
+    {%- for item in cart.items -%}<div class="item"><a class="ph" href="{{ item.url }}">{%- if item.image -%}{{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</a><div><div class="r"><a href="{{ item.url }}">{{ item.product.title | split: ' | ' | first | downcase | capitalize | escape }}</a><span class="num">{{ item.quantity }}</span></div><p class="soft">{{ item.variant.title | escape }}</p></div></div>{%- endfor -%}
+  </div>
+  <div class="sum"{% if cart.item_count == 0 %} hidden{% endif %}>
+    <div class="r"><span>Total</span><span class="num total"></span></div>
+    <div class="spool ship" aria-hidden="true"><i></i></div>
+    <p class="soft note2"></p>
+    <a class="btn wide" href="/checkout" data-do="pay">Continue to checkout</a>
+  </div>
+  <p class="on"><a class="link" href="{{ routes.all_products_collection_url }}">Continue shopping</a></p>
+</section>
+
+{% schema %}
+{ "name": "ARZ bag", "settings": [{ "type": "text", "id": "title", "label": "Heading", "default": "Your Bag" }] }
+{% endschema %}

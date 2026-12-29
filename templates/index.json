@@ -1,1 +1,201 @@
-{"sections":{"hero":{"type":"hero","settings":{"use_video":false,"video":"","mobile_video":"","video_autoplay":true,"video_loop":true,"video_muted":true,"image":"shopify:\/\/shop_images\/njknkj.png","mobile_image":"shopify:\/\/shop_images\/4_a9b3c54d-b7a4-4f38-829d-3c092ac0a5ba.png","image_fit":"cover","image_position":"center","desktop_height":100,"mobile_height":100,"overlay_opacity":30,"enable_carousel":true,"carousel_image_1":"shopify:\/\/shop_images\/m_j.png","carousel_mobile_image_1":"shopify:\/\/shop_images\/40_3532f298-d1ed-497b-89ff-24fbc09b5e8c.jpg","carousel_image_2":"shopify:\/\/shop_images\/2_a4021ef0-47be-4cd7-8a6e-049e04b8227c.jpg","carousel_mobile_image_2":"shopify:\/\/shop_images\/sa.png","carousel_image_3":"shopify:\/\/shop_images\/eqrfdas.png","carousel_mobile_image_3":"shopify:\/\/shop_images\/35_3c85b1af-1a82-4190-86a7-c4f690cccb59.jpg","autoplay":true,"autoplay_speed":4,"enable_zoom":false,"show_subtitle":false,"subtitle":"NEW COLLECTION","show_title":true,"title":"","button_1_text":"","button_1_link":"shopify:\/\/collections\/threads-of-eden","button_2_text":"","button_2_link":"shopify:\/\/collections"}},"new-arrivals-scroll":{"type":"new-arrivals-scroll","settings":{"title":"New Arrivals","heading_size":"h1","products_to_show":12,"color_scheme":"background-1","auto_scroll_speed":10,"padding_top":36,"padding_bottom":36}},"scroll-video":{"type":"scroll-video","settings":{"video_url":"https:\/\/cdn.shopify.com\/videos\/c\/o\/v\/f864897014124d32a67432df49a46f32.mov","video_url_mobile":"https:\/\/cdn.shopify.com\/videos\/c\/o\/v\/fd4e4f8df18245bb9e2c5c58bbd73dc9.mp4","color_scheme":"background-1","padding_top":36,"padding_bottom":36}},"best-sellers":{"type":"best-sellers","settings":{"enable_section":true,"title":"Best Sellers","show_slider":true,"show_hover":true,"show_zoom":true,"cta_text":"","cta_link":"","cta_bg_color":"#3d2500","cta_text_color":"#ffffff","cta_border_color":"#666666"}},"product-grid":{"type":"product-grid","blocks":{"priority_tag_MzRgmn":{"type":"priority_tag","settings":{"tag":"eden"}}},"block_order":["priority_tag_MzRgmn"],"settings":{"main_collection":"","title":"All Products","show_slider":false,"show_hover":true,"show_zoom":true,"cta_text":"Tailored Bespoke","cta_link":"shopify:\/\/pages\/custom-tailored","cta_bg_color":"#3d2500","cta_text_color":"#ffffff","cta_border_color":"#666666"}}},"order":["hero","new-arrivals-scroll","scroll-video","best-sellers","product-grid"]}
+{
+  "sections": {
+    "hero": {
+      "type": "arz-hero",
+      "blocks": {
+        "threads": {
+          "type": "photo",
+          "settings": {
+            "title": "Threads of Eden",
+            "button": "View collection",
+            "link": "shopify://collections/threads-of-eden",
+            "image": "shopify://shop_images/njknkj.png",
+            "focus": "50% 30%",
+            "image_tall": "shopify://shop_images/40_3532f298-d1ed-497b-89ff-24fbc09b5e8c.jpg",
+            "focus_tall": "50% 40%",
+            "light_menu": false,
+            "pin_1": "arzaal-zardozi-panjabi",
+            "pin_1_wide": ".43,.52",
+            "pin_1_tall": ".44,.42"
+          }
+        },
+        "rangmahal": {
+          "type": "photo",
+          "settings": {
+            "title": "Rangmahal",
+            "button": "View collection",
+            "link": "shopify://collections/rangmahal",
+            "image_file": "arz-rangmahal.jpg",
+            "focus": "50% 30%",
+            "image_tall_file": "arz-rangmahal-tall.jpg",
+            "focus_tall": "60% 40%",
+            "light_menu": true,
+            "pin_1": "h-2",
+            "pin_1_wide": ".70,.72",
+            "pin_1_tall": ".62,.44"
+          }
+        },
+        "group": {
+          "type": "photo",
+          "settings": {
+            "title": "Threads of Eden",
+            "button": "View collection",
+            "link": "shopify://collections/threads-of-eden",
+            "image": "shopify://shop_images/m_j.png",
+            "focus": "50% 20%",
+            "image_tall": "shopify://shop_images/4_a9b3c54d-b7a4-4f38-829d-3c092ac0a5ba.png",
+            "focus_tall": "50% 40%",
+            "light_menu": false,
+            "pin_1": "zayir-zardozi-embroidered-panjabi",
+            "pin_1_wide": ".165,.55",
+            "pin_1_tall": "",
+            "pin_2": "gulraaz-zardozi-panjabi",
+            "pin_2_wide": ".80,.64",
+            "pin_2_tall": "",
+            "pin_3": "newaz-embroidered-panjabi",
+            "pin_3_wide": "",
+            "pin_3_tall": ".375,.45"
+          }
+        }
+      },
+      "block_order": [
+        "threads",
+        "rangmahal",
+        "group"
+      ],
+      "settings": {}
+    },
+    "collections": {
+      "type": "arz-collections",
+      "settings": {
+        "title": "Collections",
+        "collection_1": "threads-of-eden",
+        "label_1": "Threads of Eden",
+        "photo_1": "shopify://shop_images/sa.png",
+        "collection_2": "rangmahal",
+        "label_2": "Rangmahal",
+        "piece_2": "54"
+      }
+    },
+    "categories": {
+      "type": "arz-categories",
+      "blocks": {
+        "embroidered": {
+          "type": "category",
+          "settings": {
+            "collection": "embroidered-panjabi",
+            "label": "Embroidered",
+            "product": "54",
+            "focus": "50% 25%"
+          }
+        },
+        "zardozi": {
+          "type": "category",
+          "settings": {
+            "collection": "zardozi-panjabi",
+            "label": "Zardozi",
+            "product": "arzaal-zardozi-panjabi-1",
+            "photo_number": 3,
+            "focus": "60% 25%"
+          }
+        },
+        "printed": {
+          "type": "category",
+          "settings": {
+            "collection": "printed-panjabi",
+            "label": "Printed",
+            "product": "panjabi-2",
+            "focus": "50% 30%"
+          }
+        },
+        "shacket": {
+          "type": "category",
+          "settings": {
+            "collection": "shackets",
+            "label": "Shacket",
+            "product": "h-1",
+            "focus": "50% 25%"
+          }
+        }
+      },
+      "block_order": [
+        "embroidered",
+        "zardozi",
+        "printed",
+        "shacket"
+      ],
+      "settings": {
+        "title": "Categories"
+      }
+    },
+    "products": {
+      "type": "arz-products",
+      "settings": {
+        "title": "All Products",
+        "collection": "all-1",
+        "most": 18
+      }
+    },
+    "details": {
+      "type": "arz-details",
+      "blocks": {
+        "ali": {
+          "type": "cloth",
+          "settings": {
+            "product": "ali-embroidered-panjabi",
+            "name": "Ali",
+            "text": "Sand beige, with contrast embroidered cuffs.",
+            "photo_number": 5,
+            "focus": "49% 47%"
+          }
+        },
+        "zayir": {
+          "type": "cloth",
+          "settings": {
+            "product": "zayir-zardozi-embroidered-panjabi",
+            "name": "Zayir",
+            "text": "Steel blue, with silver zardozi sprigs.",
+            "photo_number": 3,
+            "focus": "47% 34%"
+          }
+        },
+        "mehran": {
+          "type": "cloth",
+          "settings": {
+            "product": "mehran-embroidered-panjabi",
+            "name": "Mehran",
+            "text": "Off-white, with a pintucked placket.",
+            "photo_number": 1,
+            "focus": "56% 52%"
+          }
+        },
+        "arzaal": {
+          "type": "cloth",
+          "settings": {
+            "product": "arzaal-zardozi-panjabi-1",
+            "name": "Arzaal",
+            "text": "Taupe, with gold zardozi at the collar.",
+            "photo_number": 3,
+            "focus": "52% 40%"
+          }
+        }
+      },
+      "block_order": [
+        "ali",
+        "zayir",
+        "mehran",
+        "arzaal"
+      ],
+      "settings": {
+        "title": "The Details"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "collections",
+    "categories",
+    "products",
+    "details"
+  ]
+}

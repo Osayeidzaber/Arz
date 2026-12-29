@@ -1,0 +1,48 @@
+{%- comment -%} {% render 'arz-card', product: product %} : photo, name, price and size-first quick add. {%- endcomment -%}
+{%- liquid
+  assign parts = product.title | split: ' | '
+  assign name = parts.first | strip | downcase | capitalize
+  assign kind = parts[1] | default: product.type | downcase | capitalize
+  capture money_pair
+    render 'arz-price', product: product
+  endcapture
+  assign money_pair = money_pair | strip | split: '|'
+  assign now = money_pair[0] | plus: 0
+  assign was = money_pair[1] | plus: 0
+  assign out = false
+  if product.available == false or product.tags contains 'sold-out'
+    assign out = true
+  endif
+  assign quick = false
+  unless out or product.tags contains 'prepay' or product.options.size > 1
+    assign quick = true
+  endunless
+-%}
+<div class="card{% if out %} out{% endif %}">
+  <a href="{{ product.url }}">
+    <span class="ph">
+      {%- if product.featured_image -%}
+        {{ product.featured_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1200', sizes: '(max-width: 760px) 50vw, 33vw', alt: product.featured_image.alt | default: product.title }}
+        {%- if product.images[1] -%}
+          {{ product.images[1] | image_url: width: 960 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960', sizes: '(max-width: 760px) 50vw, 33vw', alt: '' }}
+        {%- endif -%}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag }}
+      {%- endif -%}
+    </span>
+    <span class="row"><span class="nm">{{ name | escape }}</span><span class="pr num">{% if out %}Sold out{% else %}{% if was > 0 %}<s>{{ was | money_without_trailing_zeros }}</s> {% endif %}{{ now | money_without_trailing_zeros }}{% endif %}</span></span>
+    {%- if kind != blank -%}<span class="kind">{{ kind | escape }}</span>{%- endif -%}
+  </a>
+  {%- if quick -%}
+    <span class="ovr">
+      <button class="add" type="button" aria-expanded="false" aria-label="Add {{ name | escape }}{% unless product.has_only_default_variant %}, choose a size{% endunless %}"{% if product.has_only_default_variant %} data-variant="{{ product.first_available_variant.id }}"{% endif %}>{% render 'arz-icon', name: 'plus' %}</button>
+      {%- unless product.has_only_default_variant -%}
+        <span class="szs" role="group" aria-label="Size for {{ name | escape }}" style="--n:{{ product.variants.size }}" inert>
+          {%- for variant in product.variants -%}
+            <button type="button" data-variant="{{ variant.id }}"{% unless variant.available %} disabled aria-label="{{ variant.title | escape }}, sold out"{% endunless %}>{{ variant.title | escape }}</button>
+          {%- endfor -%}
+        </span>
+      {%- endunless -%}
+    </span>
+  {%- endif -%}
+</div>

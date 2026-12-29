@@ -1,0 +1,101 @@
+{%- comment -%} Three-step tailoring request. Sending lives in assets/arz-tailored.js (Web3Forms, ImgBB, optional Discord). {%- endcomment -%}
+{%- assign sizes = section.settings.available_sizes | default: 'S,M,L,XL,XXL' | split: ',' -%}
+<section class="tailor" data-step="1">
+  <div class="ph">
+    {%- for n in (1..3) -%}
+      {%- liquid
+        assign img_key = 'photo_' | append: n
+        assign piece_key = 'piece_' | append: n
+        assign at_key = piece_key | append: '_photo'
+        assign at = section.settings[at_key] | default: 1 | minus: 1
+        assign photo = section.settings[img_key] | default: section.settings[piece_key].images[at] | default: section.settings[piece_key].featured_image
+      -%}
+      {%- capture place -%}object-position:{% if n == 1 %}60% 30%{% else %}50% 30%{% endif %}{%- endcapture -%}
+      {%- if photo -%}{{ photo | image_url: width: 1800 | image_tag: loading: 'eager', widths: '600, 1000, 1400, 1800', sizes: '(max-width: 760px) 100vw, 45vw', style: place, alt: '' }}{%- endif -%}
+    {%- endfor -%}
+  </div>
+  <div class="form">
+    <h1>{{ section.settings.title | escape }}</h1>
+    <p class="soft">{{ section.settings.subtitle | escape }}</p>
+    <ol class="steps"><li>Details</li><li>Size</li><li>Design</li></ol>
+    <div class="spool ship" aria-hidden="true"><i></i></div>
+    <form id="TailorForm" novalidate data-key="{{ section.settings.web3forms_key | escape }}" data-upload="{{ section.settings.imgbb_api_key | escape }}" data-hook="{{ section.settings.discord_webhook | escape }}">
+      <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" hidden>
+      <fieldset class="st st1"><legend>Your details</legend>
+        <div class="two">
+          <div class="field"><label for="t-name">Full name</label><input id="t-name" name="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="t-phone">Phone</label><input id="t-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <div class="field"><label for="t-email">Email</label><input id="t-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="t-place">Location (optional)</label><input id="t-place" name="location" type="text" autocomplete="address-level2"></div>
+        </div>
+        <div class="mv"><button class="btn" type="button" data-next>Continue</button></div>
+      </fieldset>
+      <fieldset class="st st2"><legend>Your size</legend>
+        <div class="chips" style="--n:{{ sizes.size }}">
+          {%- for size in sizes -%}<label><input type="radio" name="size" value="{{ size | strip | escape }}"{% if size == 'M' or size == ' M' %} checked{% endif %}><span>{{ size | strip | escape }}</span></label>{%- endfor -%}
+        </div>
+        <p class="soft">Or give us your own measurements, in inches. We use these instead when you fill them in.</p>
+        <div class="two">
+          {%- assign parts = 'Chest,Length,Shoulder,Sleeve' | split: ',' -%}
+          {%- for part in parts -%}{%- assign low = part | downcase -%}<div class="field"><label for="t-{{ low }}">{{ part }}</label><input id="t-{{ low }}" name="measurement_{{ low }}" type="text" inputmode="decimal"></div>{%- endfor -%}
+        </div>
+        <div class="mv"><button class="btn" type="button" data-next>Continue</button><button class="link" type="button" data-back>Back</button></div>
+      </fieldset>
+      <fieldset class="st st3"><legend>Your design</legend>
+        {%- if section.blocks.size > 0 -%}
+        <div class="picks">
+          {%- for block in section.blocks -%}
+            <label class="pick" {{ block.shopify_attributes }}><input type="radio" name="design" value="{{ block.settings.title | escape }}"><span class="ph">{%- if block.settings.image -%}{{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300, 600', sizes: '200px', alt: block.settings.title }}{%- endif -%}</span><span>{{ block.settings.title | remove: 'Design Code : ' | prepend: '' | escape }}</span>{%- if block.settings.price != blank -%}<span class="soft">{{ block.settings.price | escape }}</span>{%- endif -%}</label>
+          {%- endfor -%}
+        </div>
+        {%- endif -%}
+        <div class="field up"><label for="t-file">{% if section.blocks.size > 0 %}Or upload your own design{% else %}Upload your design{% endif %} (image or PDF, up to 10MB)</label><input id="t-file" type="file" accept="image/*,.pdf"><p class="soft" data-file role="status"></p></div>
+        <div class="field"><label for="t-notes">Notes for the tailor (optional)</label><textarea id="t-notes" name="message" rows="2"></textarea></div>
+        <div class="mv"><button class="btn" type="submit">Send request</button><button class="link" type="button" data-back>Back</button></div>
+      </fieldset>
+      <p class="oops" role="alert" hidden></p>
+    </form>
+    <div class="st st4" tabindex="-1"><h2>Request received</h2><p>We will contact you to confirm the design and your measurements.</p><div class="mv"><a class="btn" href="{{ routes.all_products_collection_url }}">Continue shopping</a></div></div>
+  </div>
+</section>
+{% render 'arz-band', settings: section.settings %}
+<script src="{{ 'arz-tailored.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "ARZ tailored",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Tailored Bespoke" },
+    { "type": "text", "id": "subtitle", "label": "Line", "default": "Create your perfect garment, crafted exclusively for you." },
+    { "type": "text", "id": "available_sizes", "label": "Sizes", "default": "S,M,L,XL,XXL", "info": "Separated by commas" },
+    { "type": "header", "content": "One photo for each step" },
+    { "type": "product", "id": "piece_1", "label": "Step 1 piece" },
+    { "type": "range", "id": "piece_1_photo", "label": "Which photo", "min": 1, "max": 10, "step": 1, "default": 1 },
+    { "type": "image_picker", "id": "photo_1", "label": "Or choose a photo" },
+    { "type": "product", "id": "piece_2", "label": "Step 2 piece" },
+    { "type": "range", "id": "piece_2_photo", "label": "Which photo", "min": 1, "max": 10, "step": 1, "default": 1 },
+    { "type": "image_picker", "id": "photo_2", "label": "Or choose a photo" },
+    { "type": "product", "id": "piece_3", "label": "Step 3 piece" },
+    { "type": "range", "id": "piece_3_photo", "label": "Which photo", "min": 1, "max": 10, "step": 1, "default": 1 },
+    { "type": "image_picker", "id": "photo_3", "label": "Or choose a photo" },
+    { "type": "header", "content": "Where requests go" },
+    { "type": "text", "id": "web3forms_key", "label": "Web3Forms key" },
+    { "type": "text", "id": "imgbb_api_key", "label": "ImgBB key" },
+    { "type": "text", "id": "discord_webhook", "label": "Discord webhook", "info": "Visible to anyone who views the page source" },
+    { "type": "header", "content": "Closing photo" },
+    { "type": "text", "id": "band_label", "label": "Name" },
+    { "type": "url", "id": "band_link", "label": "Link" },
+    { "type": "image_picker", "id": "band_photo", "label": "Photo for computers" },
+    { "type": "image_picker", "id": "band_photo_tall", "label": "Photo for phones" },
+    { "type": "product", "id": "band_piece", "label": "Or use this piece's photo" },
+    { "type": "text", "id": "band_focus", "label": "Photo focus", "default": "50% 30%" }
+  ],
+  "blocks": [
+    { "type": "catalog_item", "name": "Design", "settings": [
+      { "type": "text", "id": "title", "label": "Name", "default": "Design" },
+      { "type": "text", "id": "price", "label": "Price (optional)" },
+      { "type": "image_picker", "id": "image", "label": "Photo" }
+    ] }
+  ]
+}
+{% endschema %}

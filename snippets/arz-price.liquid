@@ -1,0 +1,41 @@
+{%- comment -%}
+  Works out what a product really costs, in one place for cards and the product page.
+  Outputs "price|was" in cents; "was" is 0 when nothing is off.
+  Order matches the old card: fixed auto-discount, compare-at price, sale-XX tag, sale tag / global sale.
+{%- endcomment -%}
+{%- liquid
+  assign now = variant.price | default: product.price
+  assign compare = variant.compare_at_price | default: product.compare_at_price | default: 0
+  assign was = 0
+  assign percent = 0
+  capture auto
+    render 'auto-discount-amount', title: product.title
+  endcapture
+  assign auto = auto | strip | plus: 0
+  if auto > 0
+    assign was = now
+    assign now = now | minus: auto | at_least: 0
+  elsif compare > now
+    assign was = compare
+  else
+    for tag in product.tags
+      assign low = tag | downcase
+      if low contains 'sale-'
+        assign cut = low | split: 'sale-' | last | plus: 0
+        if cut > 0 and cut <= 100
+          assign percent = cut
+          break
+        endif
+      endif
+    endfor
+    if percent == 0 and settings.global_sale_enabled
+      assign percent = settings.global_sale_percentage | default: 0
+    endif
+    if percent > 0
+      assign was = now
+      assign off = now | times: percent | divided_by: 100.0
+      assign now = now | minus: off | round
+    endif
+  endif
+-%}
+{{- now -}}|{{- was -}}

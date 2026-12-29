@@ -1,0 +1,118 @@
+{%- comment -%} Pinned hero: scrolling pulls one photo over the next like cloth (assets/arz.js). {%- endcomment -%}
+<div class="track" style="--stops:{{ section.blocks.size | at_least: 1 }}">
+  <section class="hero" aria-label="{{ section.blocks.first.settings.title | escape }}">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign s = block.settings
+        assign words = s.title | split: ' '
+        assign k = 0
+        assign tag = 'h2'
+        if forloop.first
+          assign tag = 'h1'
+        endif
+      -%}
+      <div class="slide{% if forloop.first %} on{% endif %}{% if s.light_menu %} night{% endif %}" {{ block.shopify_attributes }}>
+        {%- for size in (1..2) -%}
+          {%- liquid
+            assign photo = s.image
+            assign file = s.image_file
+            assign cls = 'wide-only'
+            assign focus = s.focus
+            assign widths = '900, 1400, 2000, 2600'
+            if size == 2
+              assign photo = s.image_tall
+              assign file = s.image_tall_file
+              assign cls = 'tall-only'
+              assign focus = s.focus_tall
+              assign widths = '500, 800, 1100, 1500'
+            endif
+            assign load = 'lazy'
+            assign order = 'auto'
+            if forloop.parentloop.first
+              assign load = 'eager'
+              assign order = 'high'
+            endif
+          -%}
+          {%- capture place -%}object-position:{{ focus }}{%- endcapture -%}
+          {%- if photo != blank -%}
+            {{ photo | image_url: width: 2600 | image_tag: class: cls, loading: load, fetchpriority: order, widths: widths, sizes: '100vw', style: place, alt: photo.alt | default: s.title }}
+          {%- elsif file != blank -%}
+            <img class="{{ cls }}" src="{{ file | asset_url }}" alt="{{ s.title | escape }}" width="{% if size == 1 %}1800{% else %}1000{% endif %}" height="{% if size == 1 %}1080{% else %}1438{% endif %}" loading="{{ load }}" style="{{ place }}">
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- for i in (1..3) -%}
+          {%- liquid
+            assign pk = 'pin_' | append: i
+            assign wk = pk | append: '_wide'
+            assign tk = pk | append: '_tall'
+            assign item = s[pk]
+          -%}
+          {%- if item != blank -%}
+            {%- liquid
+              capture pair
+                render 'arz-price', product: item
+              endcapture
+              assign pair = pair | strip | split: '|'
+              assign cents = pair[0] | plus: 0
+              assign name = item.title | split: ' | ' | first | strip | downcase | capitalize
+            -%}
+            <div class="pin" hidden data-w="{{ s[wk] | escape }}" data-t="{{ s[tk] | escape }}">
+              <button type="button" aria-expanded="false" aria-label="Show {{ name | escape }}">{% render 'arz-icon', name: 'plus' %}</button>
+              <a href="{{ item.url }}"><b>{{ name | escape }}</b><span class="num">{% if item.available %}{{ cents | money_without_trailing_zeros }}{% else %}Sold out{% endif %}</span></a>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <div class="title">
+          <{{ tag }} aria-label="{{ s.title | escape }}"><span aria-hidden="true">
+            {%- for word in words -%}
+              {%- assign letters = word | split: '' -%}
+              <span class="wd">{%- for letter in letters -%}<i style="--i:{{ k }}">{{ letter | escape }}</i>{%- assign k = k | plus: 1 -%}{%- endfor -%}</span>{% unless forloop.last %} {% endunless %}
+            {%- endfor -%}
+          </span></{{ tag }}>
+          {%- if s.button != blank -%}<a class="btn pale" href="{{ s.link | default: routes.all_products_collection_url }}">{{ s.button | escape }}{% render 'arz-icon', name: 'arrow' %}</a>{%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+    {%- if section.blocks.size > 1 -%}
+      <div class="dots">{%- for block in section.blocks -%}<button type="button" aria-label="Show photo {{ forloop.index }}"{% if forloop.first %} class="on"{% endif %}></button>{%- endfor -%}</div>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "ARZ hero",
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Photo",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Threads of Eden" },
+        { "type": "text", "id": "button", "label": "Button", "default": "View collection" },
+        { "type": "url", "id": "link", "label": "Button link" },
+        { "type": "image_picker", "id": "image", "label": "Photo for computers" },
+        { "type": "text", "id": "focus", "label": "Computer photo focus", "default": "50% 30%", "info": "Left-right and up-down, for example 50% 30%" },
+        { "type": "image_picker", "id": "image_tall", "label": "Photo for phones" },
+        { "type": "text", "id": "focus_tall", "label": "Phone photo focus", "default": "50% 40%" },
+        { "type": "checkbox", "id": "light_menu", "label": "Light menu on this photo", "default": false },
+        { "type": "text", "id": "image_file", "label": "Theme file for computers", "info": "Used only when no photo is chosen" },
+        { "type": "text", "id": "image_tall_file", "label": "Theme file for phones" },
+        { "type": "header", "content": "Pieces in the photo", "info": "Position is left, top from 0 to 1. For example .43,.52" },
+        { "type": "product", "id": "pin_1", "label": "Piece 1" },
+        { "type": "text", "id": "pin_1_wide", "label": "Position on computers" },
+        { "type": "text", "id": "pin_1_tall", "label": "Position on phones" },
+        { "type": "product", "id": "pin_2", "label": "Piece 2" },
+        { "type": "text", "id": "pin_2_wide", "label": "Position on computers" },
+        { "type": "text", "id": "pin_2_tall", "label": "Position on phones" },
+        { "type": "product", "id": "pin_3", "label": "Piece 3" },
+        { "type": "text", "id": "pin_3_wide", "label": "Position on computers" },
+        { "type": "text", "id": "pin_3_tall", "label": "Position on phones" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "ARZ hero", "blocks": [{ "type": "photo" }, { "type": "photo" }] }]
+}
+{% endschema %}

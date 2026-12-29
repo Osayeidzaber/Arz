@@ -1,0 +1,35 @@
+{%- liquid
+  assign col = section.settings.collection
+  if col == blank
+    assign col = collections.all
+  endif
+  assign most = section.settings.most
+-%}
+<section class="list" data-more="0">
+  <h2 class="ttl">{{ section.settings.title | escape }}</h2>
+  <div class="grid">
+    {%- assign shown = 0 -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if product.available and shown < most -%}{%- assign shown = shown | plus: 1 -%}{% render 'arz-card', product: product %}{%- endif -%}
+    {%- endfor -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if product.available == false and shown < most -%}{%- assign shown = shown | plus: 1 -%}{% render 'arz-card', product: product %}{%- endif -%}
+    {%- endfor -%}
+  </div>
+  <div class="more">
+    {%- if shown > 9 -%}<button class="btn line" type="button" data-load>Load more</button>{%- endif -%}
+    <a class="btn line" href="{{ routes.all_products_collection_url }}"{% if shown <= 9 %} style="display:inline-flex"{% endif %}>View all products</a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ARZ products",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "All Products" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "most", "label": "Pieces after Load more", "min": 9, "max": 36, "step": 3, "default": 18 }
+  ],
+  "presets": [{ "name": "ARZ products" }]
+}
+{% endschema %}

@@ -1,0 +1,43 @@
+{%- comment -%} Scrolling down carries these photos sideways. {%- endcomment -%}
+<section class="coll kindsec glide">
+  <div class="hold">
+    <h2 class="ttl">{{ section.settings.title | escape }}</h2>
+    <nav class="strip" aria-label="{{ section.settings.title | escape }}">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign col = block.settings.collection
+          assign at = block.settings.photo_number | minus: 1
+          assign photo = block.settings.photo | default: block.settings.product.images[at] | default: block.settings.product.featured_image | default: col.products.first.featured_image
+        -%}
+        <a href="{{ col.url | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
+          {%- capture place -%}object-position:{{ block.settings.focus }}{%- endcapture -%}
+          {%- if photo -%}{{ photo | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '500, 800, 1200, 1600', sizes: '(max-width: 760px) 100vw, 60vw', style: place, alt: '' }}{%- endif -%}
+          <span class="nm">{{ block.settings.label | default: col.title | escape }}</span>
+        </a>
+      {%- endfor -%}
+    </nav>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "ARZ categories",
+  "settings": [{ "type": "text", "id": "title", "label": "Heading", "default": "Categories" }],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Name" },
+        { "type": "product", "id": "product", "label": "Use this piece's photo" },
+        { "type": "range", "id": "photo_number", "label": "Which of its photos", "min": 1, "max": 10, "step": 1, "default": 1 },
+        { "type": "image_picker", "id": "photo", "label": "Or choose a photo" },
+        { "type": "text", "id": "focus", "label": "Photo focus", "default": "50% 25%" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "ARZ categories" }]
+}
+{% endschema %}

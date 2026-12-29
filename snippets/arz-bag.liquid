@@ -1,0 +1,17 @@
+{%- comment -%} Slide-in bag. assets/arz.js fills it from /cart.js; checkout goes through themeCheckout() so discount codes still apply. data-free = free shipping threshold in cents. {%- endcomment -%}
+<div class="arz layer" data-lenis="{{ 'lenis.min.js' | asset_url }}">
+  <div class="bagx" id="ArzBag" inert data-free="1000000">
+    <div class="veil"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-label="Your bag">
+      <div class="hd"><h2>Your Bag</h2><button type="button" class="x" data-do="shut" aria-label="Close bag">{% render 'arz-icon', name: 'close' %}</button></div>
+      <p class="oops" role="alert" hidden></p>
+      <div class="goods"></div>
+      <div class="sum" hidden>
+        <div class="r"><span>Total</span><span class="num total"></span></div>
+        <div class="spool ship" aria-hidden="true"><i></i></div>
+        <p class="soft note2"></p>
+        <a class="btn wide" href="{{ routes.cart_url }}" data-do="pay">Continue to checkout</a>
+      </div>
+    </div>
+  </div>
+</div>

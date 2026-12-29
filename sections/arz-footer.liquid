@@ -1,0 +1,38 @@
+<footer class="foot on-dark">
+  <div class="cols">
+    <div>
+      <p class="tag">{{ section.settings.tagline | escape }}</p>
+      <p class="ask2">Questions about fit or fabric? <a class="link" href="{{ pages.contact.url | default: '/pages/contact' }}">Contact us</a></p>
+    </div>
+    <div><ul>
+      <li><a href="{{ routes.all_products_collection_url }}">Shop</a></li>
+      <li><a href="{{ collections['threads-of-eden'].url | default: routes.all_products_collection_url }}">Threads of Eden</a></li>
+      <li><a href="{{ collections['rangmahal'].url | default: routes.all_products_collection_url }}">Rangmahal</a></li>
+      <li><a href="{{ pages['custom-tailored'].url | default: '/pages/custom-tailored' }}">Tailored Bespoke</a></li>
+    </ul></div>
+    <div><ul>
+      <li><a href="{{ pages.faq.url | default: '/pages/contact?view=faq' }}">FAQ</a></li>
+      <li><a href="{{ pages['track-order'].url | default: '/pages/track-order' }}">Track order</a></li>
+      <li><a href="/policies/refund-policy">Refund and exchange</a></li>
+      <li><a href="{{ pages.contact.url | default: '/pages/contact' }}">Contact</a></li>
+    </ul></div>
+    <div><ul>
+      {%- if section.settings.instagram != blank -%}<li><a href="{{ section.settings.instagram }}" target="_blank" rel="noopener">Instagram</a></li>{%- endif -%}
+      {%- if section.settings.facebook != blank -%}<li><a href="{{ section.settings.facebook }}" target="_blank" rel="noopener">Facebook</a></li>{%- endif -%}
+    </ul></div>
+  </div>
+  {% render 'arz-mark', class: 'mark', lens: true %}
+  <div class="end"><span>{{ section.settings.place | escape }}</span><span><a href="/policies/privacy-policy">Privacy</a> and <a href="/policies/terms-of-service">terms</a></span></div>
+</footer>
+
+{% schema %}
+{
+  "name": "ARZ footer",
+  "settings": [
+    { "type": "text", "id": "tagline", "label": "Line", "default": "Premium quality, timeless style." },
+    { "type": "text", "id": "place", "label": "Place", "default": "ARZ, Bangladesh" },
+    { "type": "text", "id": "instagram", "label": "Instagram", "default": "https://www.instagram.com/arz_bd/" },
+    { "type": "text", "id": "facebook", "label": "Facebook", "default": "https://www.facebook.com/profile.php?id=61586701404216" }
+  ]
+}
+{% endschema %}

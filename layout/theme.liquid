@@ -79,27 +79,30 @@
       {% endraw %}
     </script>
 
-    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
-    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {%- liquid
+      assign cloth = false
+      if template.name == 'index' or template.name == 'collection' or template.name == 'product' or template.name == 'cart' or template.name == 'search' or template.suffix == 'faq' or template.suffix == 'custom-tailored'
+        assign cloth = true
+      endif
+    -%}
+    {%- unless cloth -%}
+      {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+      {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {%- endunless -%}
+    {{ 'arz.css' | asset_url | stylesheet_tag: preload: true }}
   </head>
 
   <body class="template-{{ template.name }}" data-animations-enabled="true">
-    <a class="skip-to-content-link button visually-hidden" href="#MainContent">
-      Skip to content
-    </a>
-    {% section 'announcement-bar' %}
-    {% section 'header' %}
+    <div class="arz{% unless cloth %} plain{% endunless %}" id="Arz">
+      <a class="skip" href="#MainContent">Skip to content</a>
+      {% section 'arz-header' %}
+      <main id="MainContent" tabindex="-1">
+        {{ content_for_layout }}
+      </main>
+      {% section 'arz-footer' %}
+    </div>
+    {% render 'arz-bag' %}
 
-    <main id="MainContent" role="main" tabindex="-1">
-      {{ content_for_layout }}
-    </main>
-
-    {% section 'footer' %}
-
-    {% render 'cart-drawer' %}
-    {% render 'eid-popup' %}
-    {% render 'eid-decorations' %}
-    
     {%- if settings.enable_currency_selector -%}
       {% render 'currency-selector' %}
     {%- endif -%}
@@ -115,5 +118,6 @@
       };
     </script>
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
+    <script src="{{ 'arz.js' | asset_url }}" defer></script>
   </body>
 </html>

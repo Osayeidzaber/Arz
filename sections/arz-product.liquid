@@ -1,0 +1,187 @@
+{%- liquid
+  assign parts = product.title | split: ' | '
+  assign name = parts.first | strip | downcase | capitalize
+  assign kind = parts[1] | default: product.type | downcase | capitalize
+  assign sold = false
+  if product.available == false or product.tags contains 'sold-out'
+    assign sold = true
+  endif
+  assign prepay = false
+  if product.tags contains 'prepay'
+    assign prepay = true
+  endif
+  capture pair
+    render 'arz-price', product: product
+  endcapture
+  assign pair = pair | strip | split: '|'
+  assign now = pair[0] | plus: 0
+  assign was = pair[1] | plus: 0
+  capture auto
+    render 'auto-discount-amount', title: product.title
+  endcapture
+  capture film
+    render 'arz-video', title: product.title
+  endcapture
+  assign film = film | strip
+  assign photos = product.media | where: 'media_type', 'image'
+  assign clips = product.media | where: 'media_type', 'video'
+  assign total = photos.size | plus: clips.size
+  if film != '' and clips.size == 0
+    assign total = total | plus: 1
+  endif
+
+  comment
+    Garment measurements in inches. Same numbers as the old product page.
+  endcomment
+  assign low_title = product.title | downcase
+  assign low_tags = product.tags | join: ',' | downcase
+  assign low_all = low_title | append: ',' | append: low_tags | append: ',' | append: product.type | downcase
+  assign labels = 'Chest,Length,Shoulder,Sleeve'
+  assign rows = 'S:38,39,16,22|M:40,41,17,23|L:42,43,17.5,24|XL:44,45,18,25'
+  if low_title contains 'eden' or low_tags contains 'eden'
+    assign labels = 'Length,Chest,Shoulder,Sleeve'
+    assign rows = 'S:39,41,17,22.75|M:41,43,18,23.5|L:43,45,18.5,23.75|XL:45,48,19.5,26'
+  elsif low_all contains 'shacket'
+    assign labels = 'Sleeve,Chest,Length,Shoulder'
+    assign rows = 'M:22.5,43,26,9|L:23,45,26.3,9.5|XL:23.5,47,26.5,10'
+  elsif low_all contains 'pant'
+    assign labels = 'Length,Waist,Hip,Knee Opening,Leg Opening'
+    assign rows = 'M:38,32,41,16,19|L:39,34,42,17,20|XL:40,36,43,18,21'
+  elsif low_title contains 'ameer'
+    assign rows = 'S:38,37,16,22|M:40,39,17,23|L:42,41,17.5,24|XL:44,43,18,25'
+  elsif low_tags contains '2xl'
+    assign rows = rows | append: '|2XL:46,46,18.5,25.5'
+  endif
+  assign rows = rows | split: '|'
+  assign labels = labels | split: ','
+-%}
+<section class="pdp" data-product>
+  <div class="gal">
+    <div class="reel" tabindex="0" role="group" aria-label="Photos of {{ name | escape }}">
+      {%- for media in photos -%}
+        <div>{{ media | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '500, 800, 1200, 1800', sizes: '(max-width: 760px) 100vw, 50vw', alt: media.alt | default: product.title }}</div>
+      {%- endfor -%}
+      {%- for media in clips -%}
+        <div>{{ media | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'none' }}</div>
+      {%- endfor -%}
+      {%- if film != '' and clips.size == 0 -%}
+        <div><video data-src="{{ film }}" muted loop playsinline preload="none" aria-label="{{ name | escape }}, film"></video></div>
+      {%- endif -%}
+    </div>
+    {%- if total > 1 -%}
+      <div class="arrows"><button type="button" aria-label="Previous photo">{% render 'arz-icon', name: 'arrow' %}</button><span class="num count">1 / {{ total }}</span><button type="button" aria-label="Next photo">{% render 'arz-icon', name: 'arrow' %}</button></div>
+    {%- endif -%}
+  </div>
+
+  <div class="info">
+    <div class="r"><h1>{{ name | escape }}</h1><p class="num price">{% if was > 0 %}<s>{{ was | money_without_trailing_zeros }}</s> {% endif %}<span>{{ now | money_without_trailing_zeros }}</span></p></div>
+    {%- if kind != blank -%}<p class="soft">{{ kind | escape }}</p>{%- endif -%}
+
+    {%- form 'product', product, id: 'ProductForm', novalidate: 'novalidate' -%}
+      <input type="hidden" name="id" value="{% if product.has_only_default_variant %}{{ product.selected_or_first_available_variant.id }}{% endif %}">
+      {%- unless product.has_only_default_variant -%}
+        {%- for option in product.options_with_values -%}
+          {%- assign low_name = option.name | downcase -%}
+          {%- assign opt_at = forloop.index0 -%}
+          <div class="szrow"><span>{{ option.name | capitalize | escape }}: <span data-chosen>choose one</span></span>{%- if low_name == 'size' -%}<button class="link" type="button" data-chart aria-expanded="false" aria-controls="SizeChart">Size chart</button>{%- endif -%}</div>
+          {%- if low_name == 'size' -%}
+            <div class="chart" id="SizeChart" data-open="false"><div>
+              <table>
+                <thead><tr><th scope="col"><button type="button" class="link" data-unit aria-label="Switch between inches and centimetres">Inches</button></th>{%- for row in rows -%}<th scope="col">{{ row | split: ':' | first }}</th>{%- endfor -%}</tr></thead>
+                <tbody>
+                  {%- for label in labels -%}
+                    {%- assign at = forloop.index0 -%}
+                    <tr><th scope="row">{{ label }}</th>{%- for row in rows -%}{%- assign cells = row | split: ':' | last | split: ',' -%}<td class="num" data-in="{{ cells[at] }}">{{ cells[at] }}</td>{%- endfor -%}</tr>
+                  {%- endfor -%}
+                </tbody>
+              </table>
+            </div></div>
+          {%- endif -%}
+          <div class="sizes" role="group" aria-label="{{ option.name | escape }}" style="--n:{{ option.values.size }}">
+            {%- for value in option.values -%}
+              {%- liquid
+                assign open = false
+                for variant in product.variants
+                  if variant.options[opt_at] == value and variant.available
+                    assign open = true
+                  endif
+                endfor
+              -%}
+              <button type="button" aria-pressed="false" data-value="{{ value | escape }}"{% if open == false %} disabled aria-label="{{ value | escape }}, sold out"{% endif %}>{{ value | escape }}</button>
+            {%- endfor -%}
+          </div>
+        {%- endfor -%}
+      {%- endunless -%}
+      <p class="oops" role="alert" hidden></p>
+      <div class="acts"><button class="btn wide" type="submit" data-cta{% if sold %} disabled{% endif %}>{% if sold %}Sold out{% elsif product.has_only_default_variant %}Add to bag{% else %}Choose a size{% endif %}</button></div>
+    {%- endform -%}
+
+    <div class="folds">
+      {%- if product.description != blank -%}<details class="fold"><summary>Details{% render 'arz-icon', name: 'plus' %}</summary><div class="in">{{ product.description }}</div></details>{%- endif -%}
+      <details class="fold"><summary>Shipping and exchange{% render 'arz-icon', name: 'plus' %}</summary><div class="in">{{ section.settings.shipping }}</div></details>
+    </div>
+  </div>
+
+  {%- unless sold -%}
+    <div class="buybar"><span><b>{{ name | escape }}</b><span class="num">{{ now | money_without_trailing_zeros }}</span></span><button class="btn" type="submit" form="ProductForm" data-cta>{% if product.has_only_default_variant %}Add to bag{% else %}Choose a size{% endif %}</button></div>
+  {%- endunless -%}
+
+  <script type="application/json" id="ArzProduct">{"prepay":{{ prepay }},"off":{{ auto | strip | plus: 0 }},"variants":[{%- for v in product.variants -%}{"id":{{ v.id }},"options":{{ v.options | json }},"available":{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "image": [{%- for image in product.images limit: 3 -%}{{ image | image_url: width: 1200 | prepend: 'https:' | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}],
+    "description": {{ product.description | strip_html | truncate: 200 | json }},
+    "sku": {{ product.selected_or_first_available_variant.sku | json }},
+    "brand": { "@type": "Brand", "name": {{ shop.name | json }} },
+    "offers": {
+      "@type": "Offer",
+      "url": {{ shop.url | append: product.url | json }},
+      "priceCurrency": {{ cart.currency.iso_code | json }},
+      "price": {{ now | divided_by: 100.0 | json }},
+      "availability": "{% if sold %}https://schema.org/OutOfStock{% else %}https://schema.org/InStock{% endif %}"
+    }
+  }
+  </script>
+</section>
+{% render 'prepayment-popup', product: product %}
+
+{%- liquid
+  assign from = nil
+  for col in product.collections
+    unless col.handle contains 'all' or col.handle == 'frontpage'
+      assign from = col
+      break
+    endunless
+  endfor
+  assign from = from | default: collections.all
+  assign shown = 0
+-%}
+<section class="also">
+  <h2 class="ttl">{{ section.settings.also | escape }}</h2>
+  <div class="grid seq">
+    {%- for other in from.products limit: 50 -%}
+      {%- if other.available and other.id != product.id and shown < 6 -%}{%- assign shown = shown | plus: 1 -%}{% render 'arz-card', product: other %}{%- endif -%}
+    {%- endfor -%}
+    {%- if shown < 3 -%}
+      {%- for other in collections.all.products limit: 50 -%}
+        {%- assign mine = false -%}{%- for c in other.collections -%}{%- if c.id == from.id -%}{%- assign mine = true -%}{%- endif -%}{%- endfor -%}
+        {%- if other.available and other.id != product.id and mine == false and shown < 6 -%}{%- assign shown = shown | plus: 1 -%}{% render 'arz-card', product: other %}{%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+  <div class="more"><a class="btn line" style="display:inline-flex" href="{{ routes.all_products_collection_url }}">View all products</a></div>
+</section>
+
+{% schema %}
+{
+  "name": "ARZ product",
+  "settings": [
+    { "type": "richtext", "id": "shipping", "label": "Shipping and exchange", "default": "<p>We deliver within Bangladesh. Shipping is free on orders over 10,000 BDT.</p><p>Size exchanges can be requested within 24 hours of delivery, when the size is available. Returns are for manufacturing faults only.</p>" },
+    { "type": "text", "id": "also", "label": "Heading for other pieces", "default": "You May Also Like" }
+  ],
+  "presets": [{ "name": "ARZ product" }]
+}
+{% endschema %}

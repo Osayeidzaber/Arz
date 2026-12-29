@@ -1,20 +1,20 @@
 {
   "sections": {
     "main": {
-      "type": "main-faq",
+      "type": "arz-faq",
       "blocks": {
         "q1": {
           "type": "question",
           "settings": {
             "question": "How do I place an order?",
-            "answer": "<p>Open the piece you like, choose your size and tap Book Now. WhatsApp will open with your order details filled in, just send the message.</p>"
+            "answer": "<p>Open the piece you like, choose your size and add it to your bag. Then continue to checkout to finish your order.</p>"
           }
         },
         "q2": {
           "type": "question",
           "settings": {
             "question": "How do I find my size?",
-            "answer": "<p>Every product page has a Size Guide with measurements in inches and centimetres.</p>"
+            "answer": "<p>Every product page has a size chart with measurements in inches and centimetres.</p>"
           }
         },
         "q3": {
@@ -56,7 +56,7 @@
           "type": "question",
           "settings": {
             "question": "How do I request an exchange or return?",
-            "answer": "<p>Message us on <a href=\"https://wa.me/8801341630198\">WhatsApp</a> with your order details. We may ask for clear photos or videos. Please do not send a product back before we approve the request.</p>"
+            "answer": "<p><a href=\"/pages/contact\">Contact us</a> with your order details. We may ask for clear photos or videos. Please do not send a product back before we approve the request.</p>"
           }
         }
       },
@@ -71,7 +71,12 @@
         "q8"
       ],
       "settings": {
-        "title": "FAQ"
+        "title": "Questions",
+        "band_label": "All Products",
+        "band_link": "shopify://collections/all",
+        "band_photo": "shopify://shop_images/m_j.png",
+        "band_photo_tall": "shopify://shop_images/4_a9b3c54d-b7a4-4f38-829d-3c092ac0a5ba.png",
+        "band_focus": "50% 20%"
       }
     }
   },

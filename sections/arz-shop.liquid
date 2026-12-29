@@ -1,0 +1,77 @@
+{%- liquid
+  assign col = collection
+  if collection.handle == 'all' or collection.handle == 'all-products'
+    assign col = section.settings.everything | default: collection
+  endif
+  assign heading = section.settings.all_title
+  if collection.handle != 'all' and collection.handle != 'all-products' and collection.handle != section.settings.everything.handle
+    assign heading = collection.title | downcase | capitalize
+  endif
+  for block in section.blocks
+    if block.settings.collection.handle == collection.handle
+      assign heading = block.settings.label | default: heading
+    endif
+  endfor
+-%}
+<section class="banner">
+  {%- capture place -%}object-position:{{ section.settings.focus }}{%- endcapture -%}
+  {%- if section.settings.photo -%}{{ section.settings.photo | image_url: width: 2600 | image_tag: class: 'wide-only', loading: 'eager', fetchpriority: 'high', widths: '900, 1400, 2000, 2600', sizes: '100vw', style: place, alt: '' }}{%- endif -%}
+  {%- assign tall = section.settings.photo_tall | default: section.settings.photo -%}
+  {%- if tall -%}{{ tall | image_url: width: 1500 | image_tag: class: 'tall-only', loading: 'eager', widths: '500, 800, 1100, 1500', sizes: '100vw', style: 'object-position:50% 30%', alt: '' }}{%- endif -%}
+  <h1>{{ heading | escape }}</h1>
+</section>
+<nav class="tabs" aria-label="Categories">
+  <a href="{{ routes.all_products_collection_url }}"{% if col.handle == section.settings.everything.handle or collection.handle == 'all' %} aria-current="page"{% endif %}>All</a>
+  {%- for block in section.blocks -%}
+    {%- if block.settings.collection != blank and block.settings.tab -%}
+      <a href="{{ block.settings.collection.url }}"{% if block.settings.collection.handle == collection.handle %} aria-current="page"{% endif %} {{ block.shopify_attributes }}>{{ block.settings.label | default: block.settings.collection.title | escape }}</a>
+    {%- endif -%}
+  {%- endfor -%}
+</nav>
+{%- paginate col.products by 50 -%}
+  <div class="grid seq">
+    {%- for product in col.products -%}{%- if product.available -%}{% render 'arz-card', product: product %}{%- endif -%}{%- endfor -%}
+    {%- for product in col.products -%}{%- unless product.available -%}{% render 'arz-card', product: product %}{%- endunless -%}{%- endfor -%}
+    {%- if col.products_count == 0 -%}<p class="none">Nothing here right now. <a class="link" href="{{ routes.all_products_collection_url }}">See all products</a></p>{%- endif -%}
+  </div>
+  {%- if paginate.pages > 1 -%}
+    <nav class="pages" aria-label="Pages">
+      {%- if paginate.previous -%}<a class="btn line" href="{{ paginate.previous.url }}">Previous</a>{%- endif -%}
+      <span class="num">{{ paginate.current_page }} / {{ paginate.pages }}</span>
+      {%- if paginate.next -%}<a class="btn line" href="{{ paginate.next.url }}">Next</a>{%- endif -%}
+    </nav>
+  {%- endif -%}
+{%- endpaginate -%}
+{% render 'arz-band', settings: section.settings %}
+
+{% schema %}
+{
+  "name": "ARZ shop",
+  "settings": [
+    { "type": "text", "id": "all_title", "label": "Heading for everything", "default": "All Products" },
+    { "type": "collection", "id": "everything", "label": "Collection that holds everything" },
+    { "type": "image_picker", "id": "photo", "label": "Top photo for computers" },
+    { "type": "image_picker", "id": "photo_tall", "label": "Top photo for phones" },
+    { "type": "text", "id": "focus", "label": "Top photo focus", "default": "60% 38%" },
+    { "type": "header", "content": "Closing photo" },
+    { "type": "text", "id": "band_label", "label": "Name" },
+    { "type": "url", "id": "band_link", "label": "Link" },
+    { "type": "image_picker", "id": "band_photo", "label": "Photo for computers" },
+    { "type": "image_picker", "id": "band_photo_tall", "label": "Photo for phones" },
+    { "type": "product", "id": "band_piece", "label": "Or use this piece's photo" },
+    { "type": "text", "id": "band_focus", "label": "Photo focus", "default": "50% 30%" }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Name" },
+        { "type": "checkbox", "id": "tab", "label": "Show in the tabs", "default": true }
+      ]
+    }
+  ],
+  "presets": [{ "name": "ARZ shop" }]
+}
+{% endschema %}

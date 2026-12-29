@@ -1,7 +1,7 @@
 /**
  * ARZ storefront motion and bag.
  *
- * The page has one loop (scenes) driven by scroll: hero cloth, collections, categories, details.
+ * The page has one loop (scenes) driven by scroll: hero cloth, headings, cards, details.
  * Prices, discounts and checkout stay with theme.js: getAutoDiscount() and themeCheckout().
  * Everything still works with reduced motion on, just without the movement.
  */
@@ -66,19 +66,8 @@ on(hero,'pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.go&
 const up=()=>{if(drag&&drag.go)go(drag.n+(Math.abs(drag.d)>60?(drag.d<0?1:-1):0));drag=null};on(hero,'pointerup',up);on(hero,'pointercancel',up);
 on(hero,'click',e=>{const p=e.target.closest('.pin>button');if(!p)return;const w=p.parentNode,o=w.classList.contains('open');$('.pin.open',hero).forEach(x=>{x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')});w.classList.toggle('open',!o);p.setAttribute('aria-expanded',String(!o))})}
 
-/* collections: pieces unroll while the photo passes by; the page never stops for them */
-for(const a of $('.pinc .duo a[data-peek]')){const im=$('img',a),nm=$('.piece',a)[0],bars=$('.leaf i',a),L=JSON.parse(a.dataset.peek),n=im.length-1;let v=null,was=0;if(n<1)continue;
-scenes.push(dt=>{if(!live())return false;const r=a.getBoundingClientRect(),h=innerHeight;if(r.top>h*1.1||r.bottom<-h*.1)return false;const to=C(((h-r.top)/(h+r.height)-.4)/.38);if(v===null)v=to;v=ease(v,to,dt);
-const x=v*n;let at=0;im.forEach((e,k)=>{if(!k)return;const q=E(C((x-k+1)/.8));if(e._q!==q){e._q=q;e.style.visibility=q>0?'visible':'hidden';e.style.clipPath='inset('+((1-q)*100).toFixed(2)+'% 0 0 0)';e.style.transform='translate3d(0,'+((1-q)*12).toFixed(2)+'%,0)'}if(q>.5)at=k});
-if(at!==was){was=at;nm.textContent=at?L[at-1]:'';bars.forEach((e,k)=>e.classList.toggle('on',k===at))}return v!==to})}
-
-/* categories: drift sideways as they pass on computers; phones swipe them */
-const strip=$('.strip')[0];if(strip&&matchMedia('(hover:hover) and (pointer:fine) and (min-width:761px)').matches){let v=null;
-scenes.push(dt=>{if(!live())return false;const r=strip.parentNode.getBoundingClientRect(),h=innerHeight;if(r.top>h*1.1||r.bottom<-h*.1)return false;const to=C((h-r.top)/(h+r.height));if(v===null)v=to;v=ease(v,to,dt);strip.style.transform='translate3d('+(-C((v-.2)/.6)*Math.max(0,strip.scrollWidth-innerWidth)).toFixed(1)+'px,0,0)';for(const a of strip.children){const t=a.getBoundingClientRect();a.style.setProperty('--x',C((t.left+t.width/2-innerWidth/2)/innerWidth,-1,1).toFixed(3))}return v!==to});
-on(strip,'focusin',()=>{strip.parentNode.scrollLeft=0})}
-
 /* headings, cards, photos and the header follow the scroll */
-{const hero=$('.hero')[0],coll=$('.coll')[0],zoom=$('.zoom')[0],sq=$('.sq')[0],say=$('.zoom .say')[0],foot=$('.foot')[0],LINK='.duo a,.ttl,.list .card,.foot .mark,.band,.banner',ONCE='.seq .card,.faq .fold';
+{const hero=$('.hero')[0],coll=$('.coll')[0],zoom=$('.zoom')[0],sq=$('.sq')[0],say=$('.zoom .say')[0],foot=$('.foot')[0],LINK='.ttl,.list .card,.foot .mark,.band,.banner',ONCE='.seq .card,.faq .fold';
 let z=null,was=scrollY;
 scenes.push(dt=>{if(!live())return false;const vh=innerHeight,top=scrollY;
 if(Math.abs(top-was)>6){root.classList.toggle('down',top>was&&top>160);was=top}root.classList.toggle('past',top>140);

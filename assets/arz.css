@@ -88,7 +88,6 @@
 .arz .duo img{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover}
 .duo .ph::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(to top,rgba(61,37,0,.8),rgba(61,37,0,0))}
 .duo .nm{position:absolute;left:0;right:0;bottom:clamp(22px,2.6vw,44px);text-align:center;font-size:clamp(32px,3.5vw,58px);font-weight:300;line-height:1.1;letter-spacing:-.02em}
-.live .duo .ph{clip-path:inset(calc((1 - var(--e,1))*42%) calc((1 - var(--e,1))*9%) 0)}.live .duo img{transform:translateY(calc((var(--y,.5) - .5)*11%))}
 @media (hover:hover){.duo .nm::after{content:"";display:block;width:120px;height:1px;margin:10px auto 0;background:currentColor;transform:scaleX(0);transition:transform .9s var(--ease)}.duo a:hover .nm::after{transform:none}}
 .zoom{background:#d9c9bd}
 .sq{position:absolute;left:50%;top:50%;width:max(100vw,calc(var(--sv)*100));aspect-ratio:1;margin:calc(max(100vw,var(--sv)*100)/-2) 0 0 calc(max(100vw,var(--sv)*100)/-2);transform-origin:49% 47.2%;will-change:transform}
@@ -310,12 +309,6 @@ main:has(>.band:last-child)+.foot,.band+.foot,.also+.foot{margin-top:0}
 .pin a{position:absolute;left:52px;top:-5px;display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:7px 18px 8px;background:var(--muslin);color:var(--walnut)!important;white-space:nowrap;font-size:15px;line-height:1.3;visibility:hidden;clip-path:inset(0 100% 0 0);transition:clip-path .7s var(--ease),visibility .7s}
 .pin a b{font-weight:400;font-size:20px}.pin.flip a{left:auto;right:52px;clip-path:inset(0 0 0 100%)}.pin.open a{visibility:visible;clip-path:inset(0)}
 .sweep .pin{opacity:0}.pin{transition:opacity .4s ease}
-/* collections: leaf through */
-.arz .duo a[data-peek] img{opacity:0;transition:opacity .55s ease,scale 1.8s var(--ease)}.arz .duo a[data-peek] img.on{opacity:1}
-.duo a[data-peek]{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.duo a[data-peek] .nm::after{display:none}.piece{display:block;height:1.6em;font-size:clamp(16px,1.25vw,20px);letter-spacing:0;line-height:1.6;font-weight:400}
-.duo a[data-peek] .nm{bottom:clamp(30px,3vw,48px)}
-.leaf{position:absolute;left:24px;right:24px;bottom:20px;display:flex;gap:6px}.leaf i{flex:1;height:2px;background:var(--muslin);opacity:.35;transition:opacity .4s ease}.leaf i.on{opacity:1}
 /* categories */
 /* cards: add without leaving the page */
 .ovr{position:absolute;left:0;right:0;top:0;aspect-ratio:4/5;overflow:hidden;pointer-events:none}
@@ -352,18 +345,11 @@ main:has(>.band:last-child)+.foot,.band+.foot,.also+.foot{margin-top:0}
 .live .track{height:calc(var(--sv)*(150 + 50*var(--stops)));margin-bottom:calc(var(--sv)*-100)}
 .hero.pre .slide,.hero.pre .dots{opacity:0!important;transition:none}.hero.pre .wd i,.hero.pre .title .btn{animation:none!important}.hero.pre{background:#e2d6c4}.hero.pre.gl::before{opacity:0}.hero.gl::before{transition:opacity .8s ease}
 .dots .on::after{animation:none!important;transform:none}
-.arz .pinc .duo a[data-peek] img{opacity:1;transition:none;scale:none;transform:none}.arz .pinc .duo a[data-peek] img+img{clip-path:inset(100% 0 0 0)}
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,16px)}
-.strip a{position:relative;display:block;height:clamp(420px,40vw,680px);overflow:hidden;color:var(--muslin)!important}
-.arz .strip img{position:absolute;left:-14%;top:0;width:128%;max-width:none;height:100%;transform:translateX(calc(var(--x,0)*-9%))}
-.strip a::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(to top,rgba(61,37,0,.82),rgba(61,37,0,0))}
-.strip .nm{position:absolute;z-index:1;left:clamp(18px,2.2vw,36px);bottom:clamp(16px,2vw,32px);font-size:clamp(28px,2.7vw,46px);font-weight:300;letter-spacing:-.022em;line-height:1.05}
 .stick .cloth{z-index:0;opacity:0;pointer-events:none}.stick.woven .cloth{opacity:1}.zoom .say{z-index:2}.live .stick .cloth{transform:none}
 .live .list .ph img{scale:calc(1.22 - var(--e,1)*.22)}
 @media (max-width:760px){
 .live .hero .title{bottom:92px}
 .arz .pinc .duo a img{object-position:50% 24%!important}
-.strip{grid-template-columns:1fr 1fr}.strip a{height:64vw}
 }
 
 /* ===== storefront ===== */
@@ -438,9 +424,11 @@ html.lenis{height:auto}.lenis.lenis-stopped{overflow:clip}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .head:not(.over){background:var(--muslin)}
 
-/* ===== nothing holds the page: only the hero and the close-up pause, briefly ===== */
-.hold{overflow:hidden}
-.live .pinc .duo .ph{height:min(calc(var(--sv)*88),56vw)}
-@media (hover:hover) and (pointer:fine) and (min-width:761px){.live .strip{display:flex;width:max-content;gap:clamp(10px,1.2vw,18px);padding:0 var(--pad);will-change:transform}.live .strip a{flex:none;width:33vw;height:min(calc(var(--sv)*80),46vw)}.live .strip .nm{font-size:clamp(36px,4vw,68px)}}
-@media (max-width:760px){.live .pinc .duo .ph{height:100vw}
-.arz .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:8px;padding:0 20px;scroll-padding:0 20px}.strip::-webkit-scrollbar{display:none}.arz .strip a{flex:none;width:74vw;height:96vw;scroll-snap-align:start}.strip .nm{font-size:34px}}
+/* collections and categories: still photos in plain grids */
+.arz .coll .duo img{top:0;height:100%;transform:none}.coll .duo .ph{height:min(72vh,56vw)}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,16px);padding:0 var(--pad)}
+.strip a{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;color:var(--muslin)!important}
+.arz .strip img{transition:scale 1.4s var(--ease)}@media (hover:hover){.arz .strip a:hover img{scale:1.03}}
+.strip a::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(to top,rgba(61,37,0,.82),rgba(61,37,0,0))}
+.strip .nm{position:absolute;z-index:1;left:clamp(14px,1.6vw,26px);bottom:clamp(12px,1.5vw,24px);font-size:clamp(22px,2.3vw,38px);font-weight:300;letter-spacing:-.02em;line-height:1.05}
+@media (max-width:760px){.coll .duo .ph{height:100vw}.strip{grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}}

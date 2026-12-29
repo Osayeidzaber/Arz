@@ -1,4 +1,4 @@
-{%- comment -%} Two collections stay on screen while their pieces unroll with the scroll. {%- endcomment -%}
+{%- comment -%} Two collections; their pieces unroll as the photos pass by. {%- endcomment -%}
 <section class="coll pinc">
   <div class="hold">
     <h2 class="ttl">{{ section.settings.title | escape }}</h2>
@@ -17,21 +17,21 @@
           {%- assign shown = 0 -%}
           {%- capture photos -%}
             {%- for product in col.products -%}
-              {%- if product.available and product.featured_image and shown < 5 -%}
+              {%- if product.available and product.featured_image and shown < 3 -%}
                 {%- assign shown = shown | plus: 1 -%}
                 {{ product.featured_image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '500, 800, 1100, 1400', sizes: '(max-width: 760px) 100vw, 50vw', style: 'object-position:50% 25%', alt: '' }}
               {%- endif -%}
             {%- endfor -%}
           {%- endcapture -%}
           {%- assign listed = 0 -%}
-          {%- capture lines -%}[{%- for product in col.products -%}{%- if product.available and product.featured_image and listed < 5 -%}{%- if listed > 0 -%},{%- endif -%}{%- assign listed = listed | plus: 1 -%}{%- capture pair -%}{%- render 'arz-price', product: product -%}{%- endcapture -%}{%- assign pair = pair | strip | split: '|' -%}{%- assign cents = pair[0] | plus: 0 -%}{%- capture line -%}{{ product.title | split: ' | ' | first | strip | downcase | capitalize }}, {{ cents | money_without_trailing_zeros | strip_html }}{%- endcapture -%}{{ line | json }}{%- endif -%}{%- endfor -%}]{%- endcapture -%}
+          {%- capture lines -%}[{%- for product in col.products -%}{%- if product.available and product.featured_image and listed < 3 -%}{%- if listed > 0 -%},{%- endif -%}{%- assign listed = listed | plus: 1 -%}{%- capture pair -%}{%- render 'arz-price', product: product -%}{%- endcapture -%}{%- assign pair = pair | strip | split: '|' -%}{%- assign cents = pair[0] | plus: 0 -%}{%- capture line -%}{{ product.title | split: ' | ' | first | strip | downcase | capitalize }}, {{ cents | money_without_trailing_zeros | strip_html }}{%- endcapture -%}{{ line | json }}{%- endif -%}{%- endfor -%}]{%- endcapture -%}
           <a href="{{ col.url }}" draggable="false" data-peek="{{ lines | escape }}">
             <span class="ph">
               {%- if photo -%}{{ photo | image_url: width: 1600 | image_tag: class: 'on', loading: 'lazy', widths: '500, 800, 1200, 1600', sizes: '(max-width: 760px) 100vw, 50vw', style: 'object-position:50% 25%', alt: name }}{%- endif -%}
               {{ photos }}
             </span>
             <span class="nm">{{ name | escape }}<span class="piece num" aria-hidden="true"></span></span>
-            <span class="leaf" aria-hidden="true"><i class="on"></i>{%- for i in (1..5) -%}{%- if i <= shown -%}<i></i>{%- endif -%}{%- endfor -%}</span>
+            <span class="leaf" aria-hidden="true"><i class="on"></i>{%- for i in (1..3) -%}{%- if i <= shown -%}<i></i>{%- endif -%}{%- endfor -%}</span>
           </a>
         {%- endif -%}
       {%- endfor -%}

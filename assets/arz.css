@@ -62,7 +62,7 @@
 .arz{--sv:1vh;--sv:1svh}
 .stick{position:relative;height:calc(var(--sv)*100);overflow:hidden}
 .live .stick{position:sticky;top:0}
-.live .zoom{height:calc(var(--sv)*470)}
+.live .zoom{height:calc(var(--sv)*150)}
 .hero{position:relative;height:calc(var(--sv)*100 - 38px);min-height:300px;overflow:hidden;background:var(--walnut);color:var(--muslin)}
 .live .hero{position:sticky;top:0}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.6s var(--glide)}.slide.on{opacity:1}
@@ -349,26 +349,21 @@ main:has(>.band:last-child)+.foot,.band+.foot,.also+.foot{margin-top:0}
 }
 /* ===== scroll scenes ===== */
 .live .hero{height:calc(var(--sv)*100)}.live .hero .title{bottom:calc(var(--sv)*7 + 30px)}.live .hero .dots{bottom:38px}
-.live .track{height:calc(var(--sv)*(100 + 90*var(--stops)));margin-bottom:calc(var(--sv)*-100)}
+.live .track{height:calc(var(--sv)*(150 + 50*var(--stops)));margin-bottom:calc(var(--sv)*-100)}
 .hero.pre .slide,.hero.pre .dots{opacity:0!important;transition:none}.hero.pre .wd i,.hero.pre .title .btn{animation:none!important}.hero.pre{background:#e2d6c4}.hero.pre.gl::before{opacity:0}.hero.gl::before{transition:opacity .8s ease}
 .dots .on::after{animation:none!important;transform:none}
-.live .pinc{height:calc(var(--sv)*350);padding-top:0}.live .hold{position:sticky;top:0;height:calc(var(--sv)*100);display:flex;flex-direction:column;overflow:hidden}
-.live .pinc .ttl{margin:0;padding:clamp(18px,3.2vh,40px) 20px}.live .pinc .duo{flex:1;min-height:0}.live .pinc .duo a{min-height:0}.live .pinc .duo .ph{height:100%}
 .arz .pinc .duo a[data-peek] img{opacity:1;transition:none;scale:none;transform:none}.arz .pinc .duo a[data-peek] img+img{clip-path:inset(100% 0 0 0)}
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,16px)}
 .strip a{position:relative;display:block;height:clamp(420px,40vw,680px);overflow:hidden;color:var(--muslin)!important}
 .arz .strip img{position:absolute;left:-14%;top:0;width:128%;max-width:none;height:100%;transform:translateX(calc(var(--x,0)*-9%))}
 .strip a::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(to top,rgba(61,37,0,.82),rgba(61,37,0,0))}
 .strip .nm{position:absolute;z-index:1;left:clamp(18px,2.2vw,36px);bottom:clamp(16px,2vw,32px);font-size:clamp(28px,2.7vw,46px);font-weight:300;letter-spacing:-.022em;line-height:1.05}
-.live .glide{height:calc(var(--sv)*310);padding-top:0}.live .glide .ttl{margin:0;padding:clamp(18px,3.2vh,40px) 20px}
-.live .strip{display:flex;flex:1;min-height:0;width:max-content;gap:clamp(10px,1.4vw,22px);padding:0 clamp(20px,9vw,150px) clamp(20px,4vh,44px);will-change:transform}
-.live .strip a{flex:none;width:min(46vw,calc(var(--sv)*92));height:100%}.live .strip .nm{font-size:clamp(44px,6.2vw,104px);transform:translateX(calc(var(--x,0)*60px))}
 .stick .cloth{z-index:0;opacity:0;pointer-events:none}.stick.woven .cloth{opacity:1}.zoom .say{z-index:2}.live .stick .cloth{transform:none}
 .live .list .ph img{scale:calc(1.22 - var(--e,1)*.22)}
 @media (max-width:760px){
 .live .hero .title{bottom:92px}
-.live .pinc .duo{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:6px}.arz .pinc .duo a img{object-position:50% 24%!important}
-.strip{grid-template-columns:1fr 1fr}.strip a{height:64vw}.live .strip{padding-left:20px;padding-right:20px}.live .strip a{width:80vw}.live .strip .nm{font-size:13vw}
+.arz .pinc .duo a img{object-position:50% 24%!important}
+.strip{grid-template-columns:1fr 1fr}.strip a{height:64vw}
 }
 
 /* ===== storefront ===== */
@@ -407,9 +402,8 @@ button.burger{color:inherit}
 @media (max-width:760px){
 .coll .duo{grid-template-columns:minmax(0,1fr);gap:6px}.coll .duo .ph{height:100vw}
 .arz .coll .duo a img,.arz .coll .duo a:first-child img{top:0;height:100%;object-position:50% 22%!important}
-.live .coll .duo .ph{height:100%}
 }
-@media (max-width:760px){.live .pinc .duo .ph{clip-path:none}}
+
 html.lenis{height:auto}.lenis.lenis-stopped{overflow:clip}
 /* tailored form */
 .st{display:none}.tailor[data-step="1"] .st1,.tailor[data-step="2"] .st2,.tailor[data-step="3"] .st3,.tailor[data-step="4"] .st4{display:block}
@@ -443,3 +437,10 @@ html.lenis{height:auto}.lenis.lenis-stopped{overflow:clip}
 .find{max-width:760px;margin:0 auto;padding:clamp(36px,5vw,72px) var(--pad) 40px;text-align:center}.find form{display:flex;gap:16px;align-items:flex-end}.find input[type=search]{flex:1;min-width:0;min-height:54px;padding:0;border:0;border-bottom:1px solid var(--walnut);border-radius:0;background:none;color:inherit;font:inherit;font-size:20px;-webkit-appearance:none}.find form+p{margin-top:26px!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .head:not(.over){background:var(--muslin)}
+
+/* ===== nothing holds the page: only the hero and the close-up pause, briefly ===== */
+.hold{overflow:hidden}
+.live .pinc .duo .ph{height:min(calc(var(--sv)*88),56vw)}
+@media (hover:hover) and (pointer:fine) and (min-width:761px){.live .strip{display:flex;width:max-content;gap:clamp(10px,1.2vw,18px);padding:0 var(--pad);will-change:transform}.live .strip a{flex:none;width:33vw;height:min(calc(var(--sv)*80),46vw)}.live .strip .nm{font-size:clamp(36px,4vw,68px)}}
+@media (max-width:760px){.live .pinc .duo .ph{height:100vw}
+.arz .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:8px;padding:0 20px;scroll-padding:0 20px}.strip::-webkit-scrollbar{display:none}.arz .strip a{flex:none;width:74vw;height:96vw;scroll-snap-align:start}.strip .nm{font-size:34px}}

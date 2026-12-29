@@ -66,25 +66,23 @@ on(hero,'pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!drag.go&
 const up=()=>{if(drag&&drag.go)go(drag.n+(Math.abs(drag.d)>60?(drag.d<0?1:-1):0));drag=null};on(hero,'pointerup',up);on(hero,'pointercancel',up);
 on(hero,'click',e=>{const p=e.target.closest('.pin>button');if(!p)return;const w=p.parentNode,o=w.classList.contains('open');$('.pin.open',hero).forEach(x=>{x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')});w.classList.toggle('open',!o);p.setAttribute('aria-expanded',String(!o))})}
 
-/* collections: scrolling unrolls one piece over the last */
-const pin=$('.pinc')[0];if(pin){const sets=$('.duo a[data-peek]',pin).map(a=>({im:$('img',a),nm:$('.piece',a)[0],bars:$('.leaf i',a),L:JSON.parse(a.dataset.peek),at:0}));let v=null;
-scenes.push(dt=>{if(!live())return false;const r=pin.getBoundingClientRect();if(r.top>innerHeight||r.bottom<-innerHeight)return false;const to=C(-r.top/(r.height-innerHeight));if(v===null)v=to;v=ease(v,to,dt);
-sets.forEach((s,k)=>{const n=s.im.length-1,x=C((v-.05-k*.045)/.86)*n;let at=0;const Q=s.im.map((e,i)=>i?E(C((x-i+1)/.8)):1);s.im.forEach((e,i)=>{const q=Q[i],seen=q>0&&!(Q[i+1]>=1);if(e._s!==seen){e._s=seen;e.style.visibility=seen?'visible':'hidden'}if(i&&q!==e._q){e._q=q;e.style.clipPath='inset('+((1-q)*100).toFixed(2)+'% 0 0 0)';e.style.transform='translate3d(0,'+((1-q)*12).toFixed(2)+'%,0)'}if(q>.5)at=i});
-if(at!==s.at){s.at=at;s.nm.textContent=at?s.L[at-1]:'';s.bars.forEach((e,i)=>e.classList.toggle('on',i===at))}});return v!==to});
-on(window,'load',()=>sets.forEach(s=>s.im.forEach(i=>i.loading='eager')))}
+/* collections: pieces unroll while the photo passes by; the page never stops for them */
+for(const a of $('.pinc .duo a[data-peek]')){const im=$('img',a),nm=$('.piece',a)[0],bars=$('.leaf i',a),L=JSON.parse(a.dataset.peek),n=im.length-1;let v=null,was=0;if(n<1)continue;
+scenes.push(dt=>{if(!live())return false;const r=a.getBoundingClientRect(),h=innerHeight;if(r.top>h*1.1||r.bottom<-h*.1)return false;const to=C(((h-r.top)/(h+r.height)-.4)/.38);if(v===null)v=to;v=ease(v,to,dt);
+const x=v*n;let at=0;im.forEach((e,k)=>{if(!k)return;const q=E(C((x-k+1)/.8));if(e._q!==q){e._q=q;e.style.visibility=q>0?'visible':'hidden';e.style.clipPath='inset('+((1-q)*100).toFixed(2)+'% 0 0 0)';e.style.transform='translate3d(0,'+((1-q)*12).toFixed(2)+'%,0)'}if(q>.5)at=k});
+if(at!==was){was=at;nm.textContent=at?L[at-1]:'';bars.forEach((e,k)=>e.classList.toggle('on',k===at))}return v!==to})}
 
-/* categories: scrolling down carries the photographs sideways */
-const glide=$('.glide')[0];if(glide){const strip=$('.strip',glide)[0],A=$('a',strip);let v=null;
-scenes.push(dt=>{if(!live()){strip.style.transform='';return false}const r=glide.getBoundingClientRect();if(r.top>innerHeight*1.2||r.bottom<-innerHeight)return false;const to=C((-r.top/(r.height-innerHeight)-.03)/.92);if(v===null)v=to;v=ease(v,to,dt);
-strip.style.transform='translate3d('+(-v*(strip.scrollWidth-innerWidth)).toFixed(1)+'px,0,0)';for(const a of A){const t=a.getBoundingClientRect();a.style.setProperty('--x',C((t.left+t.width/2-innerWidth/2)/innerWidth,-1,1).toFixed(3))}return v!==to});
-A.forEach((a,i)=>on(a,'focus',()=>{if(live()&&a.matches(':focus-visible'))scrollTo({top:glide.getBoundingClientRect().top+scrollY+(glide.offsetHeight-innerHeight)*(.03+.92*i/(A.length-1))})}))}
+/* categories: drift sideways as they pass on computers; phones swipe them */
+const strip=$('.strip')[0];if(strip&&matchMedia('(hover:hover) and (pointer:fine) and (min-width:761px)').matches){let v=null;
+scenes.push(dt=>{if(!live())return false;const r=strip.parentNode.getBoundingClientRect(),h=innerHeight;if(r.top>h*1.1||r.bottom<-h*.1)return false;const to=C((h-r.top)/(h+r.height));if(v===null)v=to;v=ease(v,to,dt);strip.style.transform='translate3d('+(-C((v-.2)/.6)*Math.max(0,strip.scrollWidth-innerWidth)).toFixed(1)+'px,0,0)';for(const a of strip.children){const t=a.getBoundingClientRect();a.style.setProperty('--x',C((t.left+t.width/2-innerWidth/2)/innerWidth,-1,1).toFixed(3))}return v!==to});
+on(strip,'focusin',()=>{strip.parentNode.scrollLeft=0})}
 
 /* headings, cards, photos and the header follow the scroll */
 {const hero=$('.hero')[0],coll=$('.coll')[0],zoom=$('.zoom')[0],sq=$('.sq')[0],say=$('.zoom .say')[0],foot=$('.foot')[0],LINK='.duo a,.ttl,.list .card,.foot .mark,.band,.banner',ONCE='.seq .card,.faq .fold';
 let z=null,was=scrollY;
 scenes.push(dt=>{if(!live())return false;const vh=innerHeight,top=scrollY;
 if(Math.abs(top-was)>6){root.classList.toggle('down',top>was&&top>160);was=top}root.classList.toggle('past',top>140);
-let more=false;if(zoom){const r=zoom.getBoundingClientRect(),Z=C(C(-r.top/(r.height-vh))/.37);if(z===null)z=Z;z=ease(z,Z,dt);more=z!==Z;const q=E(C(z/.72));sq.style.setProperty('--z',(3.1-2.1*q).toFixed(3));sq.parentNode.style.setProperty('--k',z>.72?1:0);say.style.setProperty('--e',E(C((z-.6)/.25)).toFixed(3))}
+let more=false;if(zoom){const r=zoom.getBoundingClientRect(),Z=C((vh*.35-r.top)/(r.height-vh*.65));if(z===null)z=Z;z=ease(z,Z,dt);more=z!==Z;const q=E(C(z/.72));sq.style.setProperty('--z',(3.1-2.1*q).toFixed(3));sq.parentNode.style.setProperty('--k',z>.72?1:0);say.style.setProperty('--e',E(C((z-.6)/.25)).toFixed(3))}
 if(hero&&coll)hero.style.setProperty('--h',C(1-coll.getBoundingClientRect().top/vh).toFixed(3));
 for(const e of $(LINK)){const t=e.getBoundingClientRect();if(t.top>vh*1.6||t.bottom<-vh)continue;const d=t.left/innerWidth*.22;e.style.setProperty('--e',E(C((vh-t.top)/(vh*.62)-(e.matches('.ttl')?0:d))).toFixed(3));e.style.setProperty('--y',C((vh-t.top)/(vh+t.height)).toFixed(3))}
 for(const e of $(ONCE))if(!e.dataset.in){const t=e.getBoundingClientRect();if(t.height&&t.top<vh*.94)e.dataset.in=1}
@@ -97,13 +95,14 @@ g.style.backgroundImage='url("'+(i.currentSrc||i.src)+'")';g.style.backgroundSiz
 on(box,'pointermove',e=>{if(e.pointerType==='mouse'?!e.buttons:held)move(e)});on(box,'pointerleave',()=>g.classList.remove('on'));
 let t=0;on(box,'pointerdown',e=>{if(e.pointerType==='mouse')return;t=setTimeout(()=>{held=true;move(e)},220)});on(box,'touchmove',e=>{if(held)e.preventDefault();else clearTimeout(t)},{passive:false});
 const end=()=>{clearTimeout(t);held=false;g.classList.remove('on')};on(box,'pointerup',end);on(box,'pointercancel',end);on(window,'scroll',()=>{if(!held)g.classList.remove('on')},{passive:true});on(box,'contextmenu',e=>{if(held)e.preventDefault()})};
-const zoom=$('.zoom .stick')[0];
-if(zoom){const track=zoom.parentNode,im=$('.sq img',zoom),tabs=$('.picks2 button',zoom),h=$('h3',zoom)[0],p=$('.say p',zoom)[0],N=im.length,A=.4,B=.97;let cur=0,v=null,cloth=null,asked=false;
-const mark=i=>{if(i===cur)return;cur=i;const b=tabs[i];im.forEach((e,j)=>e.classList.toggle('on',i===j));tabs.forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)));h.textContent=b.dataset.n;p.textContent=b.dataset.d;$('.say .btn',zoom)[0].href=b.dataset.u;h.animate&&!calm&&[h,p].forEach(e=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.22,1,.36,1)'}))};
-scenes.push(dt=>{if(!live())return false;const r=track.getBoundingClientRect(),vh=innerHeight;if(r.top>vh*2.5||r.bottom<-vh)return false;if(!asked&&!calm){asked=true;weave(zoom,im).then(c=>{cloth=c;kick()})}
-const to=C((C(-r.top/(r.height-vh))-A)/(B-A))*(N-1);if(v===null)v=to;v=ease(v,to,dt);const [i,q]=step(v,N);mark(q>.5?i+1:i);zoom.classList.toggle('woven',!!cloth&&v>0);if(cloth&&v>0)cloth.draw(i,i+1,q);return v!==to});
-tabs.forEach((b,i)=>on(b,'click',()=>{if(!live())return mark(i);const y=track.getBoundingClientRect().top+scrollY,L=track.offsetHeight-innerHeight;scrollTo({top:y+L*(i?A+(B-A)*i/(N-1):A-.02),behavior:calm?'auto':'smooth'})}));
-glass(zoom,()=>im[cur],2.4)}
+/* details: scrolling only pulls back from the embroidery; the cloth changes when you choose one */
+const zoomBox=$('.zoom .stick')[0];
+if(zoomBox){const im=$('.sq img',zoomBox),tabs=$('.picks2 button',zoomBox),h=$('h3',zoomBox)[0],p=$('.say p',zoomBox)[0];let cur=0,cloth=null,asked=false,run=null;
+const mark=i=>{cur=i;const b=tabs[i];im.forEach((e,j)=>e.classList.toggle('on',i===j));tabs.forEach((e,j)=>e.setAttribute('aria-pressed',String(i===j)));h.textContent=b.dataset.n;p.textContent=b.dataset.d;$('.say .btn',zoomBox)[0].href=b.dataset.u;h.animate&&!calm&&[h,p].forEach(e=>e.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.22,1,.36,1)'}))};
+scenes.push(dt=>{if(!asked&&!calm&&zoomBox.getBoundingClientRect().top<innerHeight*2){asked=true;weave(zoomBox,im).then(c=>{cloth=c})}
+if(!run)return false;run.p=Math.min(1,run.p+dt/1.3);cloth.draw(run.from,run.to,E(run.p));if(run.p<1)return true;zoomBox.classList.toggle('woven',run.to>0);run=null;return false});
+tabs.forEach((b,i)=>on(b,'click',()=>{if(i===cur||run)return;if(cloth){run={from:cur,to:i,p:0};cloth.draw(cur,i,0);zoomBox.classList.add('woven')}mark(i);kick()}));
+glass(zoomBox,()=>im[cur],2.4)}
 const reel=$('.reel')[0];if(reel&&fine)glass(reel.parentNode,()=>$('img',reel.children[Math.round(reel.scrollLeft/reel.clientWidth)])[0],1.9);
 
 /* footer: a window onto the studio passes across the letters */

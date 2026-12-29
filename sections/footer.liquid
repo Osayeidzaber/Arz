@@ -63,7 +63,7 @@
         <div class="reveal-child">
           <h4 class="footer__heading footer__heading--invisible">Support</h4>
           <ul class="footer__list">
-            <li><a href="{{ section.settings.link_faq | default: '/pages/faq' }}">FAQ</a></li>
+            <li><a href="{{ section.settings.link_faq | default: pages.faq.url | default: '/pages/contact?view=faq' }}">FAQ</a></li>
             <li><a href="/pages/track-order">Track Order</a></li>
           </ul>
         </div>

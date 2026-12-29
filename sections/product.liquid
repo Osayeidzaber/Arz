@@ -642,7 +642,7 @@
   "phoneNumber": {{ settings.whatsapp_number | default: '+8801341630198' | json }},
   "messageTemplate": {{ settings.whatsapp_message_template | json }},
   "productTitle": {{ product.title | json }},
-  "productUrl": {{ product.url | absolute_url | json }}
+  "productUrl": {{ shop.url | append: product.url | json }}
 }
 </script>
 {%- endif -%}

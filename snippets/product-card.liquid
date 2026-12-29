@@ -174,8 +174,17 @@
       
       {%- unless card_is_sold_out -%}
         {%- if settings.enable_whatsapp_ordering -%}
-          {% assign variant = product.first_available_variant %}
-          <a href="https://wa.me/{{ settings.whatsapp_number | default: '+8801341630198' | remove: '+' | remove: '-' | remove: ' ' }}?text={{ 'Hello! I want to order:\n\nProduct: ' | append: product.title | append: '\nVariant: ' | append: variant.title | append: '\nPrice: ' | append: variant.price | money | append: '\nLink: ' | append: product.url | absolute_url | url_encode }}" 
+          {%- assign variant = product.first_available_variant -%}
+          {%- capture whatsapp_message -%}
+Hello! I want to order:
+
+Product: {{ product.title }}
+{% unless product.has_only_default_variant %}Variant: {{ variant.title }}
+{% endunless %}Price: {{ sale_price | money | strip_html }}
+
+Link: {{ shop.url }}{{ product.url }}
+          {%- endcapture -%}
+          <a href="https://wa.me/{{ settings.whatsapp_number | default: '+8801341630198' | remove: '+' | remove: '-' | remove: ' ' }}?text={{ whatsapp_message | url_encode | replace: '+', '%20' }}" 
              class="product-card__quick-add product-card__quick-add--whatsapp" 
              target="_blank" 
              rel="noopener noreferrer">

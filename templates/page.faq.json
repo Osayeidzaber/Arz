@@ -1,0 +1,81 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-faq",
+      "blocks": {
+        "q1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I place an order?",
+            "answer": "<p>Open the piece you like, choose your size and tap Book Now. WhatsApp will open with your order details filled in, just send the message.</p>"
+          }
+        },
+        "q2": {
+          "type": "question",
+          "settings": {
+            "question": "How do I find my size?",
+            "answer": "<p>Every product page has a Size Guide with measurements in inches and centimetres.</p>"
+          }
+        },
+        "q3": {
+          "type": "question",
+          "settings": {
+            "question": "Where do you deliver?",
+            "answer": "<p>We deliver within Bangladesh only. Delivery times are estimates and may vary.</p>"
+          }
+        },
+        "q4": {
+          "type": "question",
+          "settings": {
+            "question": "Is there free shipping?",
+            "answer": "<p>Yes, on orders over 10,000 BDT.</p>"
+          }
+        },
+        "q5": {
+          "type": "question",
+          "settings": {
+            "question": "How do I track my order?",
+            "answer": "<p>Use our <a href=\"/pages/track-order\">Track Order</a> page.</p>"
+          }
+        },
+        "q6": {
+          "type": "question",
+          "settings": {
+            "question": "Can I exchange for another size?",
+            "answer": "<p>Yes, if the size you need is available. Request it within 24 hours of delivery. The shipping charge for an exchange is paid by the customer.</p>"
+          }
+        },
+        "q7": {
+          "type": "question",
+          "settings": {
+            "question": "Can I return a product?",
+            "answer": "<p>Returns are accepted only for a manufacturing defect or fault, and must be requested within 24 hours of delivery. The product must be unused, unwashed and in its original condition with all tags and packaging. See our full <a href=\"/policies/refund-policy\">Refund &amp; Exchange Policy</a>.</p>"
+          }
+        },
+        "q8": {
+          "type": "question",
+          "settings": {
+            "question": "How do I request an exchange or return?",
+            "answer": "<p>Message us on <a href=\"https://wa.me/8801341630198\">WhatsApp</a> with your order details. We may ask for clear photos or videos. Please do not send a product back before we approve the request.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "settings": {
+        "title": "FAQ"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

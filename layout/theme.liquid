@@ -90,16 +90,24 @@
       {{ 'theme.css' | asset_url | stylesheet_tag }}
     {%- endunless -%}
     {{ 'arz.css' | asset_url | stylesheet_tag: preload: true }}
+    <style>@view-transition { navigation: auto; }</style>
+    {%- assign ver = '' -%}
+    {%- assign vers = 'v1,v2,v3,v4,v5' | split: ',' -%}
+    {%- if vers contains template.suffix -%}{%- assign ver = template.suffix -%}{{ 'arz-versions.css' | asset_url | stylesheet_tag }}{%- endif -%}
   </head>
 
   <body class="template-{{ template.name }}" data-animations-enabled="true">
-    <div class="arz{% unless cloth %} plain{% endunless %}" id="Arz">
+    <div class="arz{% unless cloth %} plain{% endunless %}{% if ver != '' %} ver {{ ver }}{% endif %}" id="Arz"{% if ver != '' %} data-v="{{ ver }}"{% endif %}>
       <a class="skip" href="#MainContent">Skip to content</a>
       {% section 'arz-header' %}
       <main id="MainContent" tabindex="-1">
         {{ content_for_layout }}
       </main>
       {% section 'arz-footer' %}
+      {%- if ver != '' and theme.role != 'main' -%}
+        {%- comment -%} Only on the unpublished theme, to compare the proposals. {%- endcomment -%}
+        <nav class="vbar" aria-label="Design versions">{%- for x in vers -%}<a href="/?view={{ x }}"{% if x == ver %} aria-current="page"{% endif %} aria-label="Version {{ forloop.index }}">{{ forloop.index }}</a>{%- endfor -%}</nav>
+      {%- endif -%}
     </div>
     {% render 'arz-bag' %}
 
@@ -119,5 +127,6 @@
     </script>
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
     <script src="{{ 'arz.js' | asset_url }}" defer></script>
+    {%- if ver != '' -%}<script src="{{ 'arz-versions.js' | asset_url }}" defer></script>{%- endif -%}
   </body>
 </html>

@@ -1,0 +1,88 @@
+{
+  "sections": {
+    "main": {
+      "type": "arz-shop",
+      "blocks": {
+        "embroidered": {
+          "type": "category",
+          "settings": {
+            "collection": "embroidered-panjabi",
+            "label": "Embroidered",
+            "tab": true
+          }
+        },
+        "zardozi": {
+          "type": "category",
+          "settings": {
+            "collection": "zardozi-panjabi",
+            "label": "Zardozi",
+            "tab": true
+          }
+        },
+        "printed": {
+          "type": "category",
+          "settings": {
+            "collection": "printed-panjabi",
+            "label": "Printed",
+            "tab": true
+          }
+        },
+        "shacket": {
+          "type": "category",
+          "settings": {
+            "collection": "shackets",
+            "label": "Shacket",
+            "tab": true
+          }
+        },
+        "pant": {
+          "type": "category",
+          "settings": {
+            "collection": "pant",
+            "label": "Pant",
+            "tab": true
+          }
+        },
+        "threads": {
+          "type": "category",
+          "settings": {
+            "collection": "threads-of-eden",
+            "label": "Threads of Eden",
+            "tab": false
+          }
+        },
+        "rangmahal": {
+          "type": "category",
+          "settings": {
+            "collection": "rangmahal",
+            "label": "Rangmahal",
+            "tab": false
+          }
+        }
+      },
+      "block_order": [
+        "embroidered",
+        "zardozi",
+        "printed",
+        "shacket",
+        "pant",
+        "threads",
+        "rangmahal"
+      ],
+      "settings": {
+        "all_title": "All Products",
+        "everything": "all-1",
+        "photo": "shopify://shop_images/2_a4021ef0-47be-4cd7-8a6e-049e04b8227c.jpg",
+        "photo_tall": "shopify://shop_images/4_a9b3c54d-b7a4-4f38-829d-3c092ac0a5ba.png",
+        "focus": "60% 38%",
+        "band_label": "Tailored Bespoke",
+        "band_link": "shopify://pages/custom-tailored",
+        "band_piece": "hj",
+        "band_focus": "50% 30%"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -20,7 +20,7 @@
     render 'auto-discount-amount', title: product.title
   endcapture
   capture film
-    render 'arz-video', title: product.title
+    render 'arz-clip', handle: product.handle
   endcapture
   assign film = film | strip
   assign photos = product.media | where: 'media_type', 'image'
@@ -65,7 +65,8 @@
         <div>{{ media | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'none' }}</div>
       {%- endfor -%}
       {%- if film != '' and clips.size == 0 -%}
-        <div><video data-src="{{ film }}" muted loop playsinline preload="none" aria-label="{{ name | escape }}, film"></video></div>
+        {%- assign mp4 = film | append: '.mp4' -%}{%- assign jpg = film | append: '.jpg' -%}
+        <div><video data-src="{{ mp4 | asset_url }}" poster="{{ jpg | asset_url }}" muted loop playsinline preload="none" aria-label="{{ name | escape }}, film"></video></div>
       {%- endif -%}
     </div>
     {%- if total > 1 -%}

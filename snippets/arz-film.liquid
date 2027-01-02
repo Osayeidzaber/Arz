@@ -1,0 +1,11 @@
+{%- comment -%} One piece as moving picture: its film when there is one, otherwise a photo. size: '-s' picks the small cut. assets/arz-versions.js decides when it plays. {%- endcomment -%}
+{%- capture clip -%}{%- render 'arz-clip', handle: product.handle -%}{%- endcapture -%}
+{%- assign clip = clip | strip -%}
+{%- assign at = photo | default: 1 | minus: 1 -%}
+{%- if clip != '' -%}
+  {%- assign mp4 = clip | append: size | append: '.mp4' -%}{%- assign jpg = clip | append: '.jpg' -%}
+  <video data-src="{{ mp4 | asset_url }}" poster="{{ jpg | asset_url }}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+{%- else -%}
+  {%- assign pic = product.images[at] | default: product.featured_image -%}
+  {%- if pic -%}{{ pic | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '360, 720, 1200', sizes: '(max-width: 760px) 90vw, 50vw', alt: '' }}{%- endif -%}
+{%- endif -%}

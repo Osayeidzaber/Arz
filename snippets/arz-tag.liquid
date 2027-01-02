@@ -1,0 +1,4 @@
+{%- comment -%} Name and price of a piece. {%- endcomment -%}
+{%- capture pair -%}{%- render 'arz-price', product: product -%}{%- endcapture -%}
+{%- assign pair = pair | strip | split: '|' -%}{%- assign cents = pair[0] | plus: 0 -%}
+<span class="pn">{{ product.title | split: ' | ' | first | strip | downcase | capitalize | escape }}</span><span class="pp num">{% if product.available %}{{ cents | money_without_trailing_zeros }}{% else %}Sold out{% endif %}</span>

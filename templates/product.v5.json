@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "arz-product",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

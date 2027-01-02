@@ -90,7 +90,7 @@ const mark=i=>{cur=i;im.forEach((e,j)=>e.classList.toggle('on',i===j));opts.forE
 scenes.push(dt=>{if(!asked&&!calm&&im.length===opts.length&&look.getBoundingClientRect().top<innerHeight*2){asked=true;weave(box,im,null,1.5).then(c=>{cloth=c})}
 if(!run)return false;run.q=Math.min(1,run.q+dt/1.3);cloth.draw(run.a,run.b,E(run.q));if(run.q<1)return true;run=null;return false});
 tabs.forEach((b,i)=>on(b,'click',()=>{if(i===cur||run)return;if(cloth){run={a:cur,b:i,q:0};cloth.draw(cur,i,0);box.classList.add('woven')}mark(i);kick()}))}
-const reel=$('.reel')[0];if(reel&&fine)glass(reel.parentNode,()=>$('img',reel.children[Math.round(reel.scrollLeft/reel.clientWidth)])[0],1.9);
+const reel=$('.reel')[0];if(reel&&fine&&!root.dataset.v)glass(reel.parentNode,()=>$('img',reel.children[Math.round(reel.scrollLeft/reel.clientWidth)])[0],1.9);
 
 /* footer: a window onto the studio passes across the letters */
 const big=$('.foot .mark')[0],hole=big&&$('.hole',big)[0];if(hole)scenes.push(()=>{if(!live())return false;const r=big.getBoundingClientRect(),q=C((innerHeight*1.02-r.top)/(r.height+innerHeight*.12));hole.setAttribute('cx',(-60+q*300).toFixed(1));hole.setAttribute('r',(Math.sin(q*Math.PI*.8)*74).toFixed(1));return false});

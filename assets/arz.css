@@ -262,7 +262,7 @@ main:has(>.band:last-child)+.foot,.band+.foot,.also+.foot{margin-top:0}
 @keyframes lift{from{opacity:0;transform:translateY(34px)}}@keyframes near{from{scale:1.07}}@keyframes open{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
 @keyframes ask{0%,100%{box-shadow:0 0 0 0 rgba(148,116,74,0)}35%{box-shadow:0 0 0 7px rgba(148,116,74,.35)}}
 /* moving between pages fades instead of flashing */
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.5s}}
+@media (prefers-reduced-motion:no-preference){::view-transition-old(root),::view-transition-new(root){animation-duration:.5s}}
 @media (max-width:1020px){.info{max-width:none}}
 @media (max-width:760px){
 .live.past:not(.down) .tabs{top:68px}.tabs{justify-content:flex-start;gap:24px;padding:0 20px}.tabs a{min-height:56px;font-size:17px}

@@ -11,7 +11,11 @@ const seen=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerH
 /* ---------- films ---------- */
 const play=m=>{if(!m||calm)return;if(!m.src)m.src=m.dataset.src;m.play().catch(()=>{})},stop=m=>m&&m.pause();
 const film=e=>e&&e.querySelector('video');
-if(!calm){const io=new IntersectionObserver(l=>l.forEach(x=>x.isIntersecting?play(film(x.target)):stop(film(x.target))),{rootMargin:'80px'});$('[data-auto]').forEach(e=>film(e)&&io.observe(e))}
+/* only the film nearest the middle of the screen plays: several at once halve the frame rate */
+const autos=$('[data-auto]').filter(film);let now=null,due=0;
+const choose=()=>{due=0;const r=$('[data-reel]')[0],b=r&&r.getBoundingClientRect();let best=null,d=1e9;if(!(b&&b.bottom>innerHeight*.35))for(const e of autos){const q=e.getBoundingClientRect();if(q.bottom<40||q.top>innerHeight-40)continue;const x=Math.abs(q.top+q.height/2-innerHeight/2)+q.left/50;if(x<d){d=x;best=e}}if(best!==now){stop(film(now));now=best;play(film(best))}};
+if(!calm&&autos.length){const ask=()=>{if(!due)due=setTimeout(choose,160)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);ask();
+if(fine)autos.forEach(e=>e.addEventListener('pointerenter',()=>{if(e!==now){stop(film(now));now=e;play(film(e))}}))}
 /* cards: the man in the photo starts to move when you point at him */
 if(fine&&!calm)$('.card .ph[data-clip]').forEach(ph=>{const card=ph.closest('.card');ph.classList.add('film');let m,t;
 card.addEventListener('pointerenter',()=>{t=setTimeout(()=>{if(!m){m=document.createElement('video');m.className='hov';m.muted=m.loop=m.playsInline=true;m.setAttribute('aria-hidden','true');m.src=ph.dataset.clip;m.addEventListener('playing',()=>m.classList.add('go'));ph.append(m)}play(m)},90)});

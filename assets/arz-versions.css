@@ -12,7 +12,7 @@
 .ver .out :is(img,video){filter:grayscale(1)}.ver s{opacity:.6;margin-right:.3em}
 .ver .vh{z-index:5}.ver .vh :is(a,button){display:inline-flex;align-items:center;min-height:44px}.ver .vh .logo svg{display:block;height:auto}.ver .vh [data-bag]{gap:6px}
 .ver .foot.vf{margin:0;background:none;color:inherit}.ver .vf a{display:inline-flex;align-items:center;min-height:44px}
-.vb{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border:1px solid var(--walnut);transition:background-color .25s,color .25s,scale .12s}.arz .vb:active,.ver .btn:active{scale:.97}.arz .vb:hover{background:var(--walnut);color:var(--muslin)}
+.arz .vf .vb:not(:hover){color:var(--walnut)}.vb{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border:1px solid var(--walnut);transition:background-color .25s,color .25s,scale .12s}.arz .vb:active,.ver .btn:active{scale:.97}.arz .vb:hover{background:var(--walnut);color:var(--muslin)}
 .ver .ce{padding:clamp(36px,4vw,64px) 20px;text-align:center}.ver .btn{border-radius:0;outline:0!important}.ver .sizes button{min-height:56px;font-size:17px}.ver .by .acts{margin-top:16px}.ver .szrow{margin-top:20px}.ver .fold summary{min-height:56px;font-size:17px}
 .ver nav[aria-label=Categories] a{display:inline-flex;align-items:center;min-height:44px}.ver nav[aria-label=Categories] a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 .ver .reel>div:first-child{view-transition-name:piece}.ver .reel>div:first-child img{animation:none}.ver .reel{background:var(--muslin-deep)}.ver .arrows button svg{display:block}

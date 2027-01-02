@@ -48,9 +48,12 @@ else if(v!=='v4'&&!calm){const io=new IntersectionObserver(l=>l.forEach(x=>x.isI
 
 /* ---------- 3: wall ---------- */
 $('[data-wall]').forEach(box=>{if(calm)return;const cols=$('.tk',box).map((t,i)=>{const one=[...t.children];one.forEach(a=>{const c=a.cloneNode(true);c.tabIndex=-1;c.setAttribute('aria-hidden','true');t.append(c)});return{t,y:0,dir:i%2?1:-1,rate:[26,34,22][i%3],h:0}});
-/* one film per column: the one nearest the middle */
-const pick=()=>{const b=box.getBoundingClientRect(),mid=b.top+b.height/2;for(const c of cols){let best=null,d=1e9;for(const m of c.t.querySelectorAll('video')){const r=m.getBoundingClientRect(),x=Math.abs(r.top+r.height/2-mid);if(x<d){d=x;best=m}}for(const m of c.t.querySelectorAll('video'))if(m!==best)stop(m);if(best&&seen(best))play(best)}};
-setInterval(()=>{if(seen(box)&&!document.hidden)pick();else $('video',box).forEach(stop)},700);pick();
+/* one film for the whole wall, handed from column to column: several moving videos halve the frame rate */
+const m=document.createElement('video');m.muted=m.loop=m.playsInline=true;m.setAttribute('aria-hidden','true');m.addEventListener('playing',()=>m.classList.add('go'));let at=-1,left=0;
+const hand=()=>{if(!seen(box)||document.hidden)return stop(m);const r=m.isConnected&&m.getBoundingClientRect(),b=box.getBoundingClientRect();if(--left>0&&r&&r.bottom>b.top+60&&r.top<b.bottom-60)return play(m);
+const vis=cols.filter(c=>c.t.offsetWidth);at=(at+1)%vis.length;const mid=b.top+b.height/2;let best=null,d=1e9;for(const p of vis[at].t.querySelectorAll('[data-film]')){const q=p.getBoundingClientRect(),x=Math.abs(q.top+q.height/2-mid);if(x<d){d=x;best=p}}
+if(!best)return;left=6;m.classList.remove('go');setTimeout(()=>{m.src=best.dataset.film;best.after(m);m.play().catch(()=>{})},400)};
+setInterval(hand,900);hand();
 let sy=scrollY,push=0,slow=1,aim=1;box.addEventListener('pointerenter',()=>{aim=.12});box.addEventListener('pointerleave',()=>{aim=1});
 loop(box,dt=>{push+=((scrollY-sy)/Math.max(dt,.008)-push)*Math.min(1,dt*7);sy=scrollY;slow+=(aim-slow)*Math.min(1,dt*5);
 for(const c of cols){if(!c.h||Math.random()<.01)c.h=c.t.scrollHeight/2;c.y+=c.dir*(c.rate*slow+C(Math.abs(push)*.32,0,520))*dt;c.y=((c.y%c.h)-c.h)%c.h;c.t.style.transform='translate3d(0,'+c.y.toFixed(2)+'px,0)'}})});

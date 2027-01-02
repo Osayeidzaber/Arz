@@ -1,0 +1,16 @@
+{%- comment -%} Top of each version. The menu dialog and the bag come from the theme. {%- endcomment -%}
+{%- assign all = routes.all_products_collection_url -%}{%- assign eden = collections['threads-of-eden'].url -%}{%- assign rang = collections['rangmahal'].url -%}{%- assign tail = pages['custom-tailored'].url | default: '/pages/custom-tailored' -%}
+{%- capture count -%}<span class="num" data-cart-count>{{ cart.item_count }}</span>{%- endcapture -%}
+{%- case ver -%}
+{%- when 'v1' -%}
+<header class="vh h1h"><div class="a"><a class="logo" href="{{ routes.root_url }}" aria-label="ARZ home">{% render 'arz-mark' %}</a><form action="{{ routes.search_url }}" role="search"><label class="sr" for="Vq">Search</label><input type="hidden" name="type" value="product"><input id="Vq" type="search" name="q" placeholder="Search panjabis"></form><div class="u"><a class="ac" href="{{ routes.account_url }}">Account</a><a href="{{ routes.cart_url }}" data-bag>Bag {{ count }}</a></div></div>
+<nav aria-label="Main"><a href="{{ all }}">All</a><a href="{{ collections['embroidered-panjabi'].url }}">Embroidered</a><a href="{{ collections['zardozi-panjabi'].url }}">Zardozi</a><a href="{{ collections['printed-panjabi'].url }}">Printed</a><a href="{{ collections['shackets'].url }}">Shacket</a><a href="{{ eden }}">Threads of Eden</a><a href="{{ rang }}">Rangmahal</a><a href="{{ tail }}">Tailored</a></nav></header>
+{%- when 'v2' -%}
+<header class="vh h2h"><nav aria-label="Main"><a href="{{ all }}" data-menu>Shop</a><a href="{{ rang }}">Rangmahal</a></nav><a class="logo" href="{{ routes.root_url }}" aria-label="ARZ home">{% render 'arz-mark' %}</a><nav class="r" aria-label="More"><a href="{{ tail }}">Tailored</a><a href="{{ routes.cart_url }}" data-bag>Bag {{ count }}</a></nav></header>
+{%- when 'v3' -%}
+<header class="vh h3h"><button type="button" data-menu>Contents</button><nav aria-label="Main"><a href="{{ eden }}">Threads of Eden</a><a href="{{ rang }}">Rangmahal</a><a href="{{ tail }}">Tailored</a></nav>{% unless template.name == 'index' %}<a class="logo" href="{{ routes.root_url }}" aria-label="ARZ home">{% render 'arz-mark' %}</a>{% endunless %}<a href="{{ routes.cart_url }}" data-bag>Bag, {{ count }}</a></header>
+{%- when 'v4' -%}
+<header class="vh h4h"><button type="button" data-menu aria-label="Open menu"><i></i><i></i></button><a class="logo" href="{{ routes.root_url }}" aria-label="ARZ home">{% render 'arz-mark' %}</a><a href="{{ routes.cart_url }}" data-bag aria-label="Bag">{% render 'arz-icon', name: 'bag' %}{{ count }}</a></header>
+{%- when 'v5' -%}
+<header class="vh h5h"><a class="logo" href="{{ routes.root_url }}" aria-label="ARZ home">{% render 'arz-mark' %}</a><nav aria-label="Main"><a href="{{ all }}">Every cloth</a><a href="{{ collections['zardozi-panjabi'].url }}">Zardozi</a><a href="{{ collections['embroidered-panjabi'].url }}">Embroidered</a><a href="{{ tail }}">Tailored</a></nav><div class="u"><button type="button" data-menu>Menu</button><a href="{{ routes.cart_url }}" data-bag>Bag {{ count }}</a></div></header>
+{%- endcase -%}

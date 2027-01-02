@@ -41,7 +41,7 @@ const tex=maps.map(m=>{const id=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,
 let F=[],lost=false,lastA=0,lastB=0,lastP=0;const bind=(u,n,k)=>{const x=tex[n],f=F[n]||[.5,.5];gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x.id);gl.uniform1i(U['u'+k],u);gl.uniform4f(U['f'+k],x.w,x.h,f[0],f[1])};
 const draw=(A,B,P)=>{if(lost)return;lastA=A;lastB=B;lastP=P;bind(0,A,'A');bind(1,B,'B');gl.uniform4f(U.p,P,1,cv.width,cv.height);gl.drawArrays(gl.TRIANGLES,0,3)};
 const size=()=>{const q=Math.min(1.5,devicePixelRatio||1);cv.width=host.clientWidth*q;cv.height=host.clientHeight*q;F=pics.map(foc);gl.viewport(0,0,cv.width,cv.height);draw(lastA,lastB,lastP)};
-on(cv,'webglcontextlost',()=>{lost=true;host.classList.remove('gl')});host.prepend(cv);size();const ro=new ResizeObserver(size);ro.observe(host);off.push(()=>ro.disconnect());host.classList.add('gl');return{draw}}catch(e){cv&&cv.remove();return null}};
+on(cv,'webglcontextlost',()=>{lost=true;host.classList.remove('gl')});host.prepend(cv);size();const ro=new ResizeObserver(size);ro.observe(host);off.push(()=>ro.disconnect());host.classList.add('gl');return{draw}}catch(e){cv&&cv.remove();return null}};window.ArzWeave=weave;
 /* hero: the cloth turns by itself, or by drag and dots; it never holds the page */
 const hero=$('.hero')[0];
 if(hero){
@@ -125,7 +125,7 @@ x.textContent=i.quantity;q.append(button('','One fewer '+nice(i.product_title),'
 if(!c.items.length){const e=el('p','soft empty');e.textContent='Your bag is empty.';goods.append(e)}
 sum.hidden=!c.items.length;const t=c.items.reduce((a,i)=>a+price(i),0);$('.total',sum)[0].textContent=money(t);$('.note2',sum)[0].textContent=t>FREE?'Your order ships free.':'Spend over '+money(FREE)+' for free shipping.';requestAnimationFrame(()=>{$('.ship i',sum)[0].style.transform='scaleX('+Math.min(1,t/FREE)+')'})};
 const refresh=async()=>paint(await api(R.cart_url));
-const fly=(img,then)=>{const to=$('[data-bag]')[0];if(calm||!img||!to)return then();const a=img.getBoundingClientRect(),b=to.getBoundingClientRect(),f=new Image();f.src=img.currentSrc||img.src;f.className='fly';f.style.cssText='left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';layer.append(f);
+const fly=(img,then)=>{const to=$('[data-bag]').find(e=>e.offsetWidth);if(calm||!img||!to)return then();const a=img.getBoundingClientRect(),b=to.getBoundingClientRect(),f=new Image();f.src=img.currentSrc||img.src;f.className='fly';f.style.cssText='left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';layer.append(f);
 const y=Math.max(10,b.top);f.animate([{transform:'none',opacity:1},{transform:'translate('+(b.left-a.left-a.width*.32)+'px,'+(y-a.top-a.height*.36)+'px) scale(.3) rotate(-5deg)',opacity:1,offset:.75},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(y+b.height/2-a.top-a.height/2)+'px) scale(.03)',opacity:.3}],{duration:900,easing:'cubic-bezier(.5,.05,.2,1)'}).onfinish=()=>{f.remove();then()}};
 /* adds first, then celebrates: the photo only flies once Shopify has said yes */
 const add=async(body,img)=>{await api(R.cart_add_url,body);root.classList.remove('down');await refresh();fly(img,bag.open)};

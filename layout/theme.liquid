@@ -93,17 +93,18 @@
     <style>@view-transition { navigation: auto; }</style>
     {%- assign ver = '' -%}
     {%- assign vers = 'v1,v2,v3,v4,v5' | split: ',' -%}
-    {%- if vers contains template.suffix -%}{%- assign ver = template.suffix -%}{{ 'arz-versions.css' | asset_url | stylesheet_tag }}{%- endif -%}
+    {%- if vers contains template.suffix -%}{%- assign ver = template.suffix -%}{{ 'arz-versions.css' | asset_url | stylesheet_tag }}<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@300;400;500&family=Belleza&display=swap" rel="stylesheet">{%- endif -%}
   </head>
 
   <body class="template-{{ template.name }}" data-animations-enabled="true">
     <div class="arz{% unless cloth %} plain{% endunless %}{% if ver != '' %} ver {{ ver }}{% endif %}" id="Arz"{% if ver != '' %} data-v="{{ ver }}"{% endif %}>
       <a class="skip" href="#MainContent">Skip to content</a>
       {% section 'arz-header' %}
+      {%- if ver != '' -%}{% render 'arz-v-head', ver: ver %}{%- endif -%}
       <main id="MainContent" tabindex="-1">
         {{ content_for_layout }}
       </main>
-      {% section 'arz-footer' %}
+      {%- if ver != '' -%}{% render 'arz-v-foot', ver: ver %}{%- else -%}{% section 'arz-footer' %}{%- endif -%}
       {%- if ver != '' and theme.role != 'main' -%}
         {%- comment -%} Only on the unpublished theme, to compare the proposals. {%- endcomment -%}
         <nav class="vbar" aria-label="Design versions">{%- for x in vers -%}<a href="/?view={{ x }}"{% if x == ver %} aria-current="page"{% endif %} aria-label="Version {{ forloop.index }}">{{ forloop.index }}</a>{%- endfor -%}</nav>

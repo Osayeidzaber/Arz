@@ -2,13 +2,7 @@
   "sections": {
     "main": {
       "type": "arz-version",
-      "settings": {
-        "pair": "shopify://shop_images/sa.png",
-        "blind_1": "shopify://shop_images/njknkj.png",
-        "blind_1_tall": "shopify://shop_images/40_3532f298-d1ed-497b-89ff-24fbc09b5e8c.jpg",
-        "blind_3": "shopify://shop_images/m_j.png",
-        "blind_3_tall": "shopify://shop_images/4_a9b3c54d-b7a4-4f38-829d-3c092ac0a5ba.png"
-      }
+      "settings": {}
     }
   },
   "order": [

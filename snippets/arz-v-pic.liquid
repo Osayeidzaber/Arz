@@ -1,0 +1,8 @@
+{%- comment -%} One picture of a piece. kind: cloth | tall | wide (films, when there is one) | photo. n: which product photo. {%- endcomment -%}
+{%- capture d -%}{%- render 'arz-v-data', handle: product.handle -%}{%- endcapture -%}{%- assign d = d | strip | split: '|' -%}{%- assign slug = d[0] -%}
+{%- capture clip -%}{%- render 'arz-clip', handle: product.handle -%}{%- endcapture -%}{%- assign clip = clip | strip -%}
+{%- assign at = n | default: 1 | minus: 1 -%}{%- assign pic = product.images[at] | default: product.featured_image -%}
+{%- if kind == 'cloth' and slug != blank -%}{%- assign f = 'cloth-' | append: slug | append: '.jpg' -%}<img src="{{ f | asset_url }}" width="800" height="800" alt="{{ alt | escape }}"{% unless now %} loading="lazy"{% endunless %}>
+{%- elsif kind == 'tall' and clip != '' -%}{%- assign m = clip | append: '.mp4' -%}{%- assign j = clip | append: '.jpg' -%}<video data-src="{{ m | asset_url }}" poster="{{ j | asset_url }}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+{%- elsif kind == 'wide' and d[2] == '1' -%}{%- assign m = 'wide-' | append: slug | append: '.mp4' -%}{%- assign j = 'wide-' | append: slug | append: '.jpg' -%}<video data-src="{{ m | asset_url }}" poster="{{ j | asset_url }}" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+{%- elsif pic -%}{%- capture place -%}object-position:{{ pos | default: '50% 25%' }}{%- endcapture -%}{{ pic | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '360, 720, 1100, 1800', sizes: sizes, style: place, alt: alt }}{%- endif -%}

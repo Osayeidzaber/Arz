@@ -1,0 +1,4 @@
+{%- comment -%} what: name | price | kind {%- endcomment -%}
+{%- if what == 'price' -%}{%- capture pair -%}{%- render 'arz-price', product: product -%}{%- endcapture -%}{%- assign pair = pair | strip | split: '|' -%}{%- assign cents = pair[0] | plus: 0 -%}{%- assign was = pair[1] | plus: 0 -%}{%- if product.available == false or product.tags contains 'sold-out' -%}Sold out{%- else -%}{%- if was > 0 -%}<s>{{ was | money_without_trailing_zeros }}</s> {% endif -%}{{ cents | money_without_trailing_zeros }}{%- endif -%}
+{%- elsif what == 'kind' -%}{%- assign p = product.title | split: ' | ' -%}{{ p[1] | downcase | capitalize | escape }}
+{%- else -%}{{ product.title | split: ' | ' | first | strip | downcase | capitalize | escape }}{%- endif -%}

@@ -1,97 +1,54 @@
-{%- comment -%} Five design proposals for the home page. The template suffix (v1 to v5) picks one; styles in arz-versions.css, motion in arz-versions.js. {%- endcomment -%}
-{%- assign v = template.suffix -%}
-{%- assign films = 'zayir-zardozi-embroidered-panjabi,arzaal-zardozi-panjabi,newaz-embroidered-panjabi,faris-zardozi-panjabi,ayaan-embroidered-panjabi,mehran-embroidered-panjabi,gulraaz-zardozi-panjabi,ali-embroidered-panjabi' | split: ',' -%}
-{%- assign eden = collections['threads-of-eden'] -%}
-{%- assign everything = collections['all-1'] -%}
-{%- assign shop = routes.all_products_collection_url -%}
-{%- capture cards -%}{%- assign n = 0 -%}{%- for product in everything.products limit: 50 -%}{%- if product.available and n < 12 -%}{%- assign n = n | plus: 1 -%}{% render 'arz-card', product: product %}{%- endif -%}{%- endfor -%}{%- endcapture -%}
-
+{%- comment -%} Home pages of the five design proposals. The template suffix picks one. Styles: arz-versions.css. Motion: arz-versions.js. {%- endcomment -%}
+{%- assign v = template.suffix -%}{%- assign all = collections['all-1'] -%}{%- assign shop = routes.all_products_collection_url -%}{%- assign eden = collections['threads-of-eden'].url -%}{%- assign rang = collections['rangmahal'].url -%}{%- assign tail = pages['custom-tailored'].url | default: '/pages/custom-tailored' -%}
 {%- case v -%}
+
 {%- when 'v1' -%}
-  <section class="tri">
-    {%- for i in (0..2) -%}{%- assign order = '1,0,6' | split: ',' -%}{%- assign k = order[i] | plus: 0 -%}{%- assign item = all_products[films[k]] -%}
-      <a href="{{ item.url }}" style="--i:{{ i }}"><span class="ph" data-auto>{% render 'arz-film', product: item %}</span><span class="tg">{% render 'arz-tag', product: item %}</span></a>
-    {%- endfor -%}
-    <div class="ht"><h1>Threads of Eden</h1><a class="btn pale" href="{{ eden.url }}">Shop the collection</a></div>
-  </section>
-  {% render 'arz-v-parts', part: 'cats' %}
-  <section class="rail"><div class="rh"><h2 class="vt">New Arrivals</h2><div class="rb"><button type="button" data-rail="-1" aria-label="Previous pieces">{% render 'arz-icon', name: 'arrow' %}</button><button type="button" data-rail="1" aria-label="More pieces">{% render 'arz-icon', name: 'arrow' %}</button></div></div><div class="rs">{{ cards }}</div></section>
-  {% render 'arz-v-parts', part: 'cols', photo: section.settings.pair %}
-  {% render 'arz-v-parts', part: 'tailor' %}
+<section class="s1"><div class="bar1"><h1>Panjabis for every occasion</h1><div class="dens" role="group" aria-label="Photo size"><button type="button" data-cols="3" aria-pressed="false">Large</button><button type="button" data-cols="4" aria-pressed="true">Medium</button><button type="button" data-cols="6" aria-pressed="false">Small</button></div></div>
+<div class="g1" data-flip>{%- assign n = 0 -%}{%- for product in all.products limit: 50 -%}{%- if product.available and n < 18 -%}{%- assign n = n | plus: 1 -%}{%- assign big = false -%}{%- if n == 2 or n == 9 -%}{%- assign big = true -%}{%- endif -%}{% render 'arz-v-card', product: product, v: v, big: big %}{%- endif -%}{%- endfor -%}</div>
+<p class="ce"><a class="vb" href="{{ shop }}">See all {{ all.products_count }} pieces</a></p></section>
+<section class="two1"><a href="{{ eden }}"><span class="ph">{% render 'arz-v-pic', product: all_products['gulraaz-zardozi-panjabi'], kind: 'photo', n: 2, sizes: '50vw', alt: '' %}</span><b>Threads of Eden</b><span>Embroidered and zardozi panjabis, shot in the studio</span></a><a href="{{ rang }}"><span class="ph">{% render 'arz-v-pic', product: all_products['sad'], kind: 'photo', sizes: '50vw', alt: '' %}</span><b>Rangmahal</b><span>Panjabis and shackets in deep colours</span></a><a href="{{ tail }}"><span class="ph"><img src="{{ 'cloth-mehran.jpg' | asset_url }}" width="800" height="800" alt="" loading="lazy"></span><b>Tailored Bespoke</b><span>Send your measurements and we make it</span></a></section>
 
 {%- when 'v2' -%}
-  <section class="pleats" data-pleats>
-    <h1>Threads of Eden</h1>
-    <div class="pls">
-      {%- for h in films limit: 7 -%}{%- assign item = all_products[h] -%}
-        <a class="pl{% if forloop.index == 3 %} on{% endif %}" href="{{ item.url }}" style="--i:{{ forloop.index0 }}"><span class="ph">{% render 'arz-film', product: item %}</span><span class="tg">{% render 'arz-tag', product: item %}</span></a>
-      {%- endfor -%}
-    </div>
-  </section>
-  <section class="vgrid"><h2 class="vt">All Products</h2><div class="grid">{{ cards }}</div><p class="go2"><a class="btn line" href="{{ shop }}">View all products</a></p></section>
-  {% render 'arz-v-parts', part: 'cats' %}
-  {% render 'arz-v-parts', part: 'cols', photo: section.settings.pair %}
+<section class="s2"><h1>Rangmahal</h1>
+<div class="book" data-book>
+{%- assign hs = 'h-2,54,sad,hj,nb,panjabi-2,h,h-1' | split: ',' -%}{%- assign ps = '50% 20%,50% 15%,50% 15%,50% 20%,50% 15%,50% 20%,50% 20%,50% 15%' | split: ',' -%}
+{%- for h in hs -%}{%- assign item = all_products[h] -%}{%- assign at = forloop.index0 -%}{%- assign side = forloop.index0 | modulo: 2 -%}{%- if side == 0 -%}<div class="sp{% if forloop.first %} on{% endif %}">{%- endif -%}
+<a class="pg {% if side == 0 %}l{% else %}r{% endif %}" href="{{ item.url }}"><span class="fr"><span class="ph">{% render 'arz-v-pic', product: item, kind: 'photo', pos: ps[at], sizes: '(max-width: 760px) 90vw, 40vw', alt: '' %}</span><span class="pl2"><b>{% render 'arz-v-name', product: item, what: 'name' %}</b><span class="num">{% render 'arz-v-name', product: item, what: 'price' %}</span></span></span></a>
+{%- if side == 1 -%}</div>{%- endif -%}{%- endfor -%}
+</div><div class="bkb"><button type="button" data-page="-1">Previous page</button><button type="button" data-page="1">Next page</button></div></section>
+<section class="g2s"><h2>Threads of Eden</h2><div class="g2">{%- assign n = 0 -%}{%- for product in collections['threads-of-eden'].products limit: 20 -%}{%- if product.available and n < 9 -%}{%- assign n = n | plus: 1 -%}{% render 'arz-v-card', product: product, v: v %}{%- endif -%}{%- endfor -%}</div><p class="ce"><a class="vb" href="{{ shop }}">See every piece</a></p></section>
+<a class="wall2" href="{{ tail }}"><img src="{{ 'arz-rangmahal.jpg' | asset_url }}" width="1800" height="1080" alt="A man in a deep teal panjabi before a painted Mughal wall" loading="lazy"><span><b>Tailored Bespoke</b>Cut to your own measurements</span></a>
 
 {%- when 'v3' -%}
-  <section class="wall">
-    <div class="wt"><h1>Threads of Eden</h1><p>Premium quality, timeless style.</p><a class="btn" href="{{ eden.url }}">Shop the collection</a></div>
-    <div class="wc" data-wall>
-      {%- assign lists = 'zayir-zardozi-embroidered-panjabi,azraq:sad,faris-zardozi-panjabi,gulzar:h-2|maqaam:54,arzaal-zardozi-panjabi,nazr:panjabi-2,newaz-embroidered-panjabi|ayaan-embroidered-panjabi,sahara:hj,mehran-embroidered-panjabi,zayn:h-1' | split: '|' -%}
-      {%- for list in lists -%}{%- assign hs = list | split: ',' -%}
-        <div class="col"><div class="tk">
-          {%- for h in hs -%}{%- assign hd = h | split: ':' | last -%}{%- assign item = all_products[hd] -%}<a href="{{ item.url }}"><span class="ph">{% render 'arz-film', product: item, cut: '-s', still: true %}</span><span class="tg">{% render 'arz-tag', product: item %}</span></a>{%- endfor -%}
-        </div></div>
-      {%- endfor -%}
-    </div>
-  </section>
-  {% render 'arz-v-parts', part: 'cols', photo: section.settings.pair %}
-  <section class="vgrid"><h2 class="vt">All Products</h2><div class="grid">{{ cards }}</div><p class="go2"><a class="btn line" href="{{ shop }}">View all products</a></p></section>
-  {% render 'arz-v-parts', part: 'cats' %}
+<section class="cover"><div class="mast">{% render 'arz-mark' %}</div><a class="cv" href="{{ all_products['newaz-embroidered-panjabi'].url }}"><span class="ph" data-auto>{% render 'arz-v-pic', product: all_products['newaz-embroidered-panjabi'], kind: 'tall', sizes: '40vw', alt: 'Newaz, embroidered panjabi' %}</span></a>
+<div class="cl"><h1>Threads of Eden</h1><p>Embroidery and zardozi, worn by four men in one pink room.</p><a href="{{ eden }}">See the collection</a></div>
+<ul class="cr">{%- assign hs = 'zayir-zardozi-embroidered-panjabi,arzaal-zardozi-panjabi,mehran-embroidered-panjabi,faris-zardozi-panjabi' | split: ',' -%}{%- for h in hs -%}{%- assign item = all_products[h] -%}<li><a href="{{ item.url }}"><b>{% render 'arz-v-name', product: item, what: 'name' %}</b><span class="num">{% render 'arz-v-name', product: item, what: 'price' %}</span></a></li>{%- endfor -%}</ul></section>
+{%- assign sets = 'zayir-zardozi-embroidered-panjabi,ayaan-embroidered-panjabi|mehran-embroidered-panjabi,arzaal-zardozi-panjabi|faris-zardozi-panjabi,ali-embroidered-panjabi' | split: '|' -%}
+{%- for set in sets -%}{%- assign two = set | split: ',' -%}{%- assign a = all_products[two[0]] -%}{%- assign b = all_products[two[1]] -%}
+<section class="spr s{{ forloop.index }}"><a class="pa" href="{{ a.url }}"><span class="ph" data-auto>{% render 'arz-v-pic', product: a, kind: 'tall', sizes: '45vw', alt: '' %}</span></a><a class="pb" href="{{ b.url }}"><span class="ph">{% render 'arz-v-pic', product: b, kind: 'photo', sizes: '45vw', alt: '' %}</span></a>
+<h2 class="na" aria-hidden="true">{% render 'arz-v-name', product: a, what: 'name' %}</h2>
+<p class="ca"><b>{% render 'arz-v-name', product: a, what: 'name' %}</b> {% render 'arz-v-name', product: a, what: 'kind' %}, <span class="num">{% render 'arz-v-name', product: a, what: 'price' %}</span></p><p class="cb"><b>{% render 'arz-v-name', product: b, what: 'name' %}</b> {% render 'arz-v-name', product: b, what: 'kind' %}, <span class="num">{% render 'arz-v-name', product: b, what: 'price' %}</span></p></section>
+{%- endfor -%}
+<section class="idx"><h2>Every piece in this issue</h2><div>{%- assign n = 0 -%}{%- for product in all.products limit: 50 -%}{%- if product.available and n < 16 -%}{%- assign n = n | plus: 1 -%}<a href="{{ product.url }}"><span class="ph">{% render 'arz-v-pic', product: product, kind: 'photo', sizes: '(max-width: 760px) 33vw, 13vw', alt: '' %}</span><b>{% render 'arz-v-name', product: product, what: 'name' %}</b><span class="num">{% render 'arz-v-name', product: product, what: 'price' %}</span></a>{%- endif -%}{%- endfor -%}</div></section>
 
 {%- when 'v4' -%}
-  <section class="blinds" data-blinds>
-    {%- for n in (1..3) -%}{%- assign wk = 'blind_' | append: n -%}{%- assign tk = wk | append: '_tall' -%}{%- assign wide = section.settings[wk] -%}{%- assign tall = section.settings[tk] -%}
-      {%- if n == 2 -%}
-        <img class="wide-only" src="{{ 'arz-rangmahal.jpg' | asset_url }}" width="1800" height="1080" alt="" data-x="50" data-y="30"><img class="tall-only" src="{{ 'arz-rangmahal-tall.jpg' | asset_url }}" width="1000" height="1438" alt="" data-x="60" data-y="40">
-      {%- else -%}
-        {%- if wide -%}{{ wide | image_url: width: 2200 | image_tag: class: 'wide-only', widths: '900, 1400, 2200', sizes: '100vw', alt: '', data-x: '50', data-y: '28' }}{%- endif -%}
-        {%- if tall -%}{{ tall | image_url: width: 1300 | image_tag: class: 'tall-only', widths: '500, 900, 1300', sizes: '100vw', alt: '', data-x: '50', data-y: '40' }}{%- endif -%}
-      {%- endif -%}
-    {%- endfor -%}
-    <div class="bs" aria-hidden="true"></div>
-    <div class="ht"><h1 data-titles="Threads of Eden|Rangmahal|Threads of Eden" data-links="{{ eden.url }}|{{ collections['rangmahal'].url }}|{{ eden.url }}"><span>Threads of Eden</span></h1><a class="btn pale" href="{{ eden.url }}">Shop the collection</a></div>
-    <div class="bd">{%- for n in (1..3) -%}<button type="button" aria-label="Show photo {{ n }}"{% if n == 1 %} class="on"{% endif %}></button>{%- endfor -%}</div>
-  </section>
-  <section class="vgrid"><h2 class="vt">All Products</h2><div class="grid">{{ cards }}</div><p class="go2"><a class="btn line" href="{{ shop }}">View all products</a></p></section>
-  <section class="deck"><div class="dt"><h2>Zardozi and embroidery, piece by piece</h2><p>Swipe a card away to see the next.</p><div class="di"><a class="btn" href="{{ shop }}">See this piece</a><button class="btn line" type="button" data-next>Next piece</button></div></div>
-    <div class="dk" data-deck>{%- for h in films limit: 6 -%}{%- assign item = all_products[h] -%}<a href="{{ item.url }}" draggable="false"><span class="ph">{% render 'arz-film', product: item %}</span><span class="tg">{% render 'arz-tag', product: item %}</span></a>{%- endfor -%}</div></section>
-  {% render 'arz-v-parts', part: 'cols', photo: section.settings.pair %}
-  {% render 'arz-v-parts', part: 'cats' %}
+<section class="reel4" data-reel><video data-src="{{ 'wide-reel.mp4' | asset_url }}" poster="{{ 'wide-reel.jpg' | asset_url }}" muted loop playsinline preload="none" aria-hidden="true"></video><h1>Threads of Eden</h1>
+<div class="cap4"><a href="{{ all_products['arzaal-zardozi-panjabi'].url }}">Arzaal</a></div>
+<div class="seg4">{%- assign cuts = 'arzaal-zardozi-panjabi:0:2.2,zayir-zardozi-embroidered-panjabi:2.2:5.12,mehran-embroidered-panjabi:5.12:7.12,faris-zardozi-panjabi:7.12:9.12,ayaan-embroidered-panjabi:9.12:13.32,newaz-embroidered-panjabi:13.32:15.64' | split: ',' -%}{%- for c in cuts -%}{%- assign f = c | split: ':' -%}{%- assign item = all_products[f[0]] -%}<button type="button" data-from="{{ f[1] }}" data-to="{{ f[2] }}" data-url="{{ item.url }}" aria-label="Show {% render 'arz-v-name', product: item, what: 'name' %}"><i></i><span>{% render 'arz-v-name', product: item, what: 'name' %}</span></button>{%- endfor -%}</div></section>
+<section class="w4">{%- assign hs = 'zayir-zardozi-embroidered-panjabi,mehran-embroidered-panjabi,ayaan-embroidered-panjabi,gulraaz-zardozi-panjabi' | split: ',' -%}{%- for h in hs -%}{% render 'arz-v-card', product: all_products[h], v: v, wide: true %}{%- endfor -%}</section>
+<section class="g4s"><h2>All products</h2><div class="g4">{%- assign n = 0 -%}{%- for product in all.products limit: 50 -%}{%- if product.available and n < 12 -%}{%- assign n = n | plus: 1 -%}{% render 'arz-v-card', product: product, v: v %}{%- endif -%}{%- endfor -%}</div><p class="ce"><a class="vb" href="{{ shop }}">See everything</a></p></section>
+<a class="end4" href="{{ tail }}"><span class="ph" data-auto><video data-src="{{ 'wide-faris.mp4' | asset_url }}" poster="{{ 'wide-faris.jpg' | asset_url }}" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Tailored Bespoke</b></a>
 
 {%- when 'v5' -%}
-  <section class="run" data-run>
-    <h1>Threads of Eden</h1>
-    <div class="rstage" role="group" aria-label="Pieces, drag to turn"><div class="rw">
-      {%- assign ring = 'newaz-embroidered-panjabi,gulraaz-zardozi-panjabi,zayir-zardozi-embroidered-panjabi,arzaal-zardozi-panjabi,mehran-embroidered-panjabi,faris-zardozi-panjabi,ali-embroidered-panjabi,ayaan-embroidered-panjabi,arzaal-zardozi-panjabi-1,54,sad,h-2' | split: ',' -%}
-      {%- for h in ring -%}{%- assign item = all_products[h] -%}<a href="{{ item.url }}" draggable="false"><span class="ph">{% render 'arz-film', product: item %}</span><span class="tg">{% render 'arz-tag', product: item %}</span></a>{%- endfor -%}
-    </div></div>
-    <div class="rl"><a class="rp" href="{{ shop }}"></a><div class="rb"><button type="button" data-turn="-1" aria-label="Previous piece">{% render 'arz-icon', name: 'arrow' %}</button><button type="button" data-turn="1" aria-label="Next piece">{% render 'arz-icon', name: 'arrow' %}</button></div></div>
-  </section>
-  {% render 'arz-v-parts', part: 'cats' %}
-  <section class="vgrid"><h2 class="vt">All Products</h2><div class="grid">{{ cards }}</div><p class="go2"><a class="btn line" href="{{ shop }}">View all products</a></p></section>
-  {% render 'arz-v-parts', part: 'cols', photo: section.settings.pair %}
-  {% render 'arz-v-parts', part: 'tailor' %}
+<section class="mos" data-mosaic><div class="mt"><h1>Choose your cloth</h1><p>Touch a fabric to see him wear it.</p></div>
+{%- assign n = 0 -%}{%- for product in all.products limit: 50 -%}{%- if product.available and n < 16 -%}{%- capture d -%}{%- render 'arz-v-data', handle: product.handle -%}{%- endcapture -%}{%- assign d = d | strip | split: '|' -%}{%- if d[0] != blank -%}{%- assign n = n | plus: 1 -%}
+<button class="sw" type="button" style="--c:{{ d[1] }}" data-c="{{ d[1] }}" data-url="{{ product.url }}" aria-label="{% render 'arz-v-name', product: product, what: 'name' %}, show it worn"><span class="ph">{% render 'arz-v-pic', product: product, kind: 'cloth', now: true, alt: '' %}</span><span class="t5"><b>{% render 'arz-v-name', product: product, what: 'name' %}</b><span class="num">{% render 'arz-v-name', product: product, what: 'price' %}</span></span>{%- assign worn = 'photo' -%}{%- if d[0] == 'arzaal' or d[0] == 'mehran' or d[0] == 'newaz' -%}{%- assign worn = 'wide' -%}{%- endif -%}<span class="wn" hidden>{% render 'arz-v-pic', product: product, kind: worn, sizes: '100vw', pos: '50% 22%', alt: '' %}</span></button>
+{%- endif -%}{%- endif -%}{%- endfor -%}
+<div class="turn" hidden><div class="tx5"><h2></h2><p class="num"></p><div><a class="vb" href="{{ shop }}">See this piece</a><button class="vb o" type="button" data-back>Back to the cloths</button></div></div></div></section>
+<section class="pairs">{%- assign hs = 'zayir-zardozi-embroidered-panjabi,54,mehran-embroidered-panjabi,gulraaz-zardozi-panjabi' | split: ',' -%}{%- for h in hs -%}{%- assign item = all_products[h] -%}{%- capture d -%}{%- render 'arz-v-data', handle: h -%}{%- endcapture -%}{%- assign d = d | strip | split: '|' -%}<a href="{{ item.url }}" style="--c:{{ d[1] }}"><span class="ph">{% render 'arz-v-pic', product: item, kind: 'cloth', alt: '' %}</span><span class="ph">{% render 'arz-v-pic', product: item, kind: 'photo', sizes: '33vw', alt: '' %}</span><span class="pt"><b>{% render 'arz-v-name', product: item, what: 'name' %}</b><span>{% render 'arz-v-name', product: item, what: 'kind' %}</span><span class="num">{% render 'arz-v-name', product: item, what: 'price' %}</span></span></a>{%- endfor -%}</section>
+<section class="s5"><h2>Every cloth</h2><div class="g5">{%- assign n = 0 -%}{%- for product in all.products limit: 50 -%}{%- if product.available and n < 12 -%}{%- assign n = n | plus: 1 -%}{% render 'arz-v-card', product: product, v: v %}{%- endif -%}{%- endfor -%}</div></section>
 {%- endcase -%}
 
 {% schema %}
-{
-  "name": "ARZ version",
-  "settings": [
-    { "type": "image_picker", "id": "pair", "label": "Threads of Eden photo" },
-    { "type": "image_picker", "id": "blind_1", "label": "Version 4, first photo" },
-    { "type": "image_picker", "id": "blind_1_tall", "label": "First photo for phones" },
-    { "type": "image_picker", "id": "blind_3", "label": "Version 4, last photo" },
-    { "type": "image_picker", "id": "blind_3_tall", "label": "Last photo for phones" }
-  ]
-}
+{ "name": "ARZ version", "settings": [] }
 {% endschema %}

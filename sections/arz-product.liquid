@@ -55,30 +55,7 @@
   assign rows = rows | split: '|'
   assign labels = labels | split: ','
 -%}
-<section class="pdp" data-product>
-  <div class="gal">
-    <div class="reel" tabindex="0" role="group" aria-label="Photos of {{ name | escape }}">
-      {%- for media in photos -%}
-        <div>{{ media | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '500, 800, 1200, 1800', sizes: '(max-width: 760px) 100vw, 50vw', alt: media.alt | default: product.title }}</div>
-      {%- endfor -%}
-      {%- for media in clips -%}
-        <div>{{ media | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'none' }}</div>
-      {%- endfor -%}
-      {%- if film != '' and clips.size == 0 -%}
-        {%- assign mp4 = film | append: '.mp4' -%}{%- assign jpg = film | append: '.jpg' -%}
-        <div><video data-src="{{ mp4 | asset_url }}" poster="{{ jpg | asset_url }}" muted loop playsinline preload="none" aria-label="{{ name | escape }}, film"></video></div>
-      {%- endif -%}
-    </div>
-    {%- if total > 1 -%}
-      <div class="arrows"><button type="button" aria-label="Previous photo">{% render 'arz-icon', name: 'arrow' %}</button><span class="num count">1 / {{ total }}</span><button type="button" aria-label="Next photo">{% render 'arz-icon', name: 'arrow' %}</button></div>
-    {%- endif -%}
-  </div>
-
-  <div class="info">
-    <div class="r"><h1>{{ name | escape }}</h1><p class="num price">{% if was > 0 %}<s>{{ was | money_without_trailing_zeros }}</s> {% endif %}<span>{{ now | money_without_trailing_zeros }}</span></p></div>
-    {%- if kind != blank -%}<p class="soft">{{ kind | escape }}</p>{%- endif -%}
-
-    {%- form 'product', product, id: 'ProductForm', novalidate: 'novalidate' -%}
+{%- capture buy_html -%}{%- form 'product', product, id: 'ProductForm', novalidate: 'novalidate' -%}
       <input type="hidden" name="id" value="{% if product.has_only_default_variant %}{{ product.selected_or_first_available_variant.id }}{% endif %}">
       {%- unless product.has_only_default_variant -%}
         {%- for option in product.options_with_values -%}
@@ -115,19 +92,12 @@
       {%- endunless -%}
       <p class="oops" role="alert" hidden></p>
       <div class="acts"><button class="btn wide" type="submit" data-cta{% if sold %} disabled{% endif %}>{% if sold %}Sold out{% elsif product.has_only_default_variant %}Add to bag{% else %}Choose a size{% endif %}</button></div>
-    {%- endform -%}
-
-    <div class="folds">
+    {%- endform -%}{%- endcapture -%}
+{%- capture folds_html -%}<div class="folds">
       {%- if product.description != blank -%}<details class="fold"><summary>Details{% render 'arz-icon', name: 'plus' %}</summary><div class="in">{{ product.description }}</div></details>{%- endif -%}
       <details class="fold"><summary>Shipping and exchange{% render 'arz-icon', name: 'plus' %}</summary><div class="in">{{ section.settings.shipping }}</div></details>
-    </div>
-  </div>
-
-  {%- unless sold -%}
-    <div class="buybar"><span><b>{{ name | escape }}</b><span class="num">{{ now | money_without_trailing_zeros }}</span></span><button class="btn" type="submit" form="ProductForm" data-cta>{% if product.has_only_default_variant %}Add to bag{% else %}Choose a size{% endif %}</button></div>
-  {%- endunless -%}
-
-  <script type="application/json" id="ArzProduct">{"prepay":{{ prepay }},"off":{{ auto | strip | plus: 0 }},"variants":[{%- for v in product.variants -%}{"id":{{ v.id }},"options":{{ v.options | json }},"available":{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}</script>
+    </div>{%- endcapture -%}
+{%- capture tail_html -%}<script type="application/json" id="ArzProduct">{"prepay":{{ prepay }},"off":{{ auto | strip | plus: 0 }},"variants":[{%- for v in product.variants -%}{"id":{{ v.id }},"options":{{ v.options | json }},"available":{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]}</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org/",
@@ -145,7 +115,45 @@
       "availability": "{% if sold %}https://schema.org/OutOfStock{% else %}https://schema.org/InStock{% endif %}"
     }
   }
-  </script>
+  </script>{%- endcapture -%}
+{%- assign vers = 'v1,v2,v3,v4,v5' | split: ',' -%}
+{%- if template.suffix != blank and vers contains template.suffix -%}
+{% render 'arz-v-product', product: product, v: template.suffix, buy: buy_html, folds: folds_html, tail: tail_html, sold: sold %}
+{% render 'prepayment-popup', product: product %}
+{%- else -%}
+<section class="pdp" data-product>
+  <div class="gal">
+    <div class="reel" tabindex="0" role="group" aria-label="Photos of {{ name | escape }}">
+      {%- for media in photos -%}
+        <div>{{ media | image_url: width: 1800 | image_tag: loading: 'lazy', widths: '500, 800, 1200, 1800', sizes: '(max-width: 760px) 100vw, 50vw', alt: media.alt | default: product.title }}</div>
+      {%- endfor -%}
+      {%- for media in clips -%}
+        <div>{{ media | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'none' }}</div>
+      {%- endfor -%}
+      {%- if film != '' and clips.size == 0 -%}
+        {%- assign mp4 = film | append: '.mp4' -%}{%- assign jpg = film | append: '.jpg' -%}
+        <div><video data-src="{{ mp4 | asset_url }}" poster="{{ jpg | asset_url }}" muted loop playsinline preload="none" aria-label="{{ name | escape }}, film"></video></div>
+      {%- endif -%}
+    </div>
+    {%- if total > 1 -%}
+      <div class="arrows"><button type="button" aria-label="Previous photo">{% render 'arz-icon', name: 'arrow' %}</button><span class="num count">1 / {{ total }}</span><button type="button" aria-label="Next photo">{% render 'arz-icon', name: 'arrow' %}</button></div>
+    {%- endif -%}
+  </div>
+
+  <div class="info">
+    <div class="r"><h1>{{ name | escape }}</h1><p class="num price">{% if was > 0 %}<s>{{ was | money_without_trailing_zeros }}</s> {% endif %}<span>{{ now | money_without_trailing_zeros }}</span></p></div>
+    {%- if kind != blank -%}<p class="soft">{{ kind | escape }}</p>{%- endif -%}
+
+    {{ buy_html }}
+
+    {{ folds_html }}
+  </div>
+
+  {%- unless sold -%}
+    <div class="buybar"><span><b>{{ name | escape }}</b><span class="num">{{ now | money_without_trailing_zeros }}</span></span><button class="btn" type="submit" form="ProductForm" data-cta>{% if product.has_only_default_variant %}Add to bag{% else %}Choose a size{% endif %}</button></div>
+  {%- endunless -%}
+
+  {{ tail_html }}
 </section>
 {% render 'prepayment-popup', product: product %}
 
@@ -175,6 +183,7 @@
   </div>
   <div class="more"><a class="btn line" style="display:inline-flex" href="{{ routes.all_products_collection_url }}">View all products</a></div>
 </section>
+{%- endif -%}
 
 {% schema %}
 {

@@ -1,0 +1,18 @@
+{%- comment -%} Shop pages of the five design proposals. {%- endcomment -%}
+{%- assign v = template.suffix -%}{%- assign col = collection -%}{%- if collection.handle == 'all' -%}{%- assign col = collections['all-1'] -%}{%- endif -%}
+{%- assign cats = 'all-1:All,embroidered-panjabi:Embroidered,zardozi-panjabi:Zardozi,printed-panjabi:Printed,shackets:Shacket,pant:Pant,threads-of-eden:Threads of Eden,rangmahal:Rangmahal' | split: ',' -%}
+{%- assign heading = col.title | downcase | capitalize -%}{%- capture links -%}{%- for c in cats -%}{%- assign f = c | split: ':' -%}{%- assign u = collections[f[0]].url -%}{%- if f[0] == 'all-1' -%}{%- assign u = routes.all_products_collection_url -%}{%- endif -%}<a href="{{ u }}"{% if col.handle == f[0] %} aria-current="page"{% endif %}>{{ f[1] }}</a>{%- endfor -%}{%- endcapture -%}
+{%- for c in cats -%}{%- assign f = c | split: ':' -%}{%- if col.handle == f[0] -%}{%- assign heading = f[1] -%}{%- endif -%}{%- endfor -%}{%- if heading == 'All' -%}{%- assign heading = 'All products' -%}{%- endif -%}
+{%- capture cards -%}{%- for product in col.products limit: 50 -%}{%- if product.available -%}{% render 'arz-v-card', product: product, v: v %}{%- endif -%}{%- endfor -%}{%- for product in col.products limit: 50 -%}{%- unless product.available -%}{% render 'arz-v-card', product: product, v: v %}{%- endunless -%}{%- endfor -%}{%- endcapture -%}
+{%- case v -%}
+{%- when 'v1' -%}<section class="sh1"><aside><h1>{{ heading }}</h1><p>{{ col.products_count }} pieces</p><nav aria-label="Categories">{{ links }}</nav></aside><div><div class="bar1"><span></span><div class="dens" role="group" aria-label="Photo size"><button type="button" data-cols="3" aria-pressed="false">Large</button><button type="button" data-cols="4" aria-pressed="true">Medium</button><button type="button" data-cols="6" aria-pressed="false">Small</button></div></div><div class="g1" data-flip>{{ cards }}</div></div></section>
+{%- when 'v2' -%}<section class="g2s sh2"><h1>{{ heading }}</h1><nav aria-label="Categories">{{ links }}</nav><div class="g2">{{ cards }}</div></section>
+{%- when 'v3' -%}<section class="sh3"><h1>{{ heading }}</h1><nav aria-label="Categories">{{ links }}</nav><div class="g3">{{ cards }}</div></section>
+{%- when 'v4' -%}<section class="sh4"><div class="w4">{%- assign films = 'zayir-zardozi-embroidered-panjabi,arzaal-zardozi-panjabi,mehran-embroidered-panjabi,ayaan-embroidered-panjabi,faris-zardozi-panjabi,newaz-embroidered-panjabi' | split: ',' -%}{%- for product in col.products limit: 50 -%}{%- if films contains product.handle and product.available -%}{% render 'arz-v-card', product: product, v: v, wide: true %}{%- endif -%}{%- endfor -%}</div><div class="hd4"><h1>{{ heading }}</h1><nav aria-label="Categories">{{ links }}</nav></div><div class="g4">{%- for product in col.products limit: 50 -%}{%- unless films contains product.handle -%}{%- if product.available -%}{% render 'arz-v-card', product: product, v: v %}{%- endif -%}{%- endunless -%}{%- endfor -%}{%- for product in col.products limit: 50 -%}{%- unless product.available -%}{% render 'arz-v-card', product: product, v: v %}{%- endunless -%}{%- endfor -%}</div></section>
+{%- when 'v5' -%}<section class="sh5"><header><h1>{{ heading }}</h1><nav aria-label="Categories">{{ links }}</nav></header><div class="g5">{{ cards }}</div></section>
+{%- endcase -%}
+{%- if col.products_count == 0 -%}<p class="ce">Nothing here right now. <a href="{{ routes.all_products_collection_url }}">See all products</a></p>{%- endif -%}
+
+{% schema %}
+{ "name": "ARZ version shop", "settings": [] }
+{% endschema %}

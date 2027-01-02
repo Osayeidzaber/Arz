@@ -1,0 +1,20 @@
+{%- comment -%} A card for each version. They share no look on purpose. v: v1..v5. big: a film tile in version 1. {%- endcomment -%}
+{%- assign out = false -%}{%- if product.available == false or product.tags contains 'sold-out' -%}{%- assign out = true -%}{%- endif -%}
+{%- capture clip -%}{%- render 'arz-clip', handle: product.handle -%}{%- endcapture -%}{%- assign clip = clip | strip -%}
+{%- capture name -%}{%- render 'arz-v-name', product: product, what: 'name' -%}{%- endcapture -%}
+{%- capture price -%}{%- render 'arz-v-name', product: product, what: 'price' -%}{%- endcapture -%}
+{%- capture kind -%}{%- render 'arz-v-name', product: product, what: 'kind' -%}{%- endcapture -%}
+{%- capture add -%}{%- unless out or product.tags contains 'prepay' or product.options.size > 1 or product.has_only_default_variant -%}<span class="szq"><button class="add" type="button" aria-expanded="false" aria-label="Add {{ name }}, choose a size">{% render 'arz-icon', name: 'plus' %}</button><span class="szs" role="group" aria-label="Size for {{ name }}" style="--n:{{ product.variants.size }}" inert>{%- for variant in product.variants -%}<button type="button" data-variant="{{ variant.id }}"{% unless variant.available %} disabled aria-label="{{ variant.title | escape }}, sold out"{% endunless %}>{{ variant.title | escape }}</button>{%- endfor -%}</span></span>{%- endunless -%}{%- endcapture -%}
+{%- case v -%}
+{%- when 'v1' -%}
+<article class="card c1{% if big %} big{% endif %}{% if out %} out{% endif %}"><a href="{{ product.url }}"><span class="ph"{% if clip != '' %} data-clip="{% assign m = clip | append: '.mp4' %}{{ m | asset_url }}"{% endif %}{% if big %} data-auto{% endif %}>{%- if big -%}{% render 'arz-v-pic', product: product, kind: 'tall', sizes: '50vw', alt: name %}{%- else -%}{% render 'arz-v-pic', product: product, kind: 'photo', sizes: '(max-width: 760px) 50vw, 25vw', alt: name %}{%- endif -%}</span><span class="t1"><b>{{ name }}</b><span class="num">{{ price }}</span></span><span class="t2">{{ kind }}</span></a>{{ add }}</article>
+{%- when 'v2' -%}
+<article class="card c2{% if out %} out{% endif %}"><a href="{{ product.url }}"><span class="fr"><span class="ph">{% render 'arz-v-pic', product: product, kind: 'photo', sizes: '(max-width: 760px) 90vw, 33vw', alt: name %}</span><span class="pl2"><b>{{ name }}</b><span class="num">{{ price }}</span></span></span></a>{{ add }}</article>
+{%- when 'v3' -%}
+<article class="c3{% if out %} out{% endif %}"><a href="{{ product.url }}"><span class="ph"{% if clip != '' %} data-auto{% endif %}>{% render 'arz-v-pic', product: product, kind: 'tall', sizes: '(max-width: 760px) 90vw, 50vw', alt: name %}</span><span class="t3"><b>{{ name }}</b><span>{{ kind }}</span><span class="num">{{ price }}</span></span></a></article>
+{%- when 'v4' -%}
+<article class="card c4{% if out %} out{% endif %}"><a href="{{ product.url }}"><span class="ph"{% if wide %} data-auto{% elsif clip != '' %} data-clip="{% assign m = clip | append: '.mp4' %}{{ m | asset_url }}"{% endif %}>{%- if wide -%}{% render 'arz-v-pic', product: product, kind: 'wide', sizes: '50vw', alt: name %}{%- else -%}{% render 'arz-v-pic', product: product, kind: 'photo', sizes: '(max-width: 760px) 50vw, 33vw', alt: name %}{%- endif -%}</span><span class="t4"><b>{{ name }}</b><span class="num">{{ price }}</span></span></a>{{ add }}</article>
+{%- when 'v5' -%}
+{%- capture d -%}{%- render 'arz-v-data', handle: product.handle -%}{%- endcapture -%}{%- assign d = d | strip | split: '|' -%}
+<article class="c5{% if out %} out{% endif %}" style="--c:{{ d[1] | default: '#333' }}"><a href="{{ product.url }}"><span class="ph"><span class="clo">{% render 'arz-v-pic', product: product, kind: 'cloth', sizes: '33vw', alt: '' %}</span><span class="man">{% render 'arz-v-pic', product: product, kind: 'photo', sizes: '(max-width: 760px) 50vw, 33vw', alt: name %}</span></span><span class="t5"><b>{{ name }}</b><span class="num">{{ price }}</span></span></a></article>
+{%- endcase -%}

@@ -39,7 +39,7 @@
       {%- assign lists = 'zayir-zardozi-embroidered-panjabi,azraq:sad,faris-zardozi-panjabi,gulzar:h-2|maqaam:54,arzaal-zardozi-panjabi,nazr:panjabi-2,newaz-embroidered-panjabi|ayaan-embroidered-panjabi,sahara:hj,mehran-embroidered-panjabi,zayn:h-1' | split: '|' -%}
       {%- for list in lists -%}{%- assign hs = list | split: ',' -%}
         <div class="col"><div class="tk">
-          {%- for h in hs -%}{%- assign hd = h | split: ':' | last -%}{%- assign item = all_products[hd] -%}<a href="{{ item.url }}"><span class="ph">{% render 'arz-film', product: item, size: '-s', still: true %}</span><span class="tg">{% render 'arz-tag', product: item %}</span></a>{%- endfor -%}
+          {%- for h in hs -%}{%- assign hd = h | split: ':' | last -%}{%- assign item = all_products[hd] -%}<a href="{{ item.url }}"><span class="ph">{% render 'arz-film', product: item, cut: '-s', still: true %}</span><span class="tg">{% render 'arz-tag', product: item %}</span></a>{%- endfor -%}
         </div></div>
       {%- endfor -%}
     </div>
